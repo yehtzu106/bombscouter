@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#16222e" />
+  <title>BOMBSCOUTER</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-menu">
+  <div id="app" class="app-root">
+
+    <!-- ==================== MAIN MENU SCREEN (STEEL-BLUE BUNKER MOCKUP) ==================== -->
+    <section id="screenMenu" class="screen screen-menu active">
+      <div class="menu-vignette" aria-hidden="true"></div>
+
+      <div class="menu-layout">
+        <!-- Top Stylized Logo: Bomb Scouter with Starburst Spark -->
+        <header class="menu-logo-wrap">
+          <svg class="logo-burst" viewBox="0 0 120 120" aria-hidden="true">
+            <g stroke="#e3eef8" stroke-width="2" stroke-linecap="square">
+              <line x1="60" y1="60" x2="60" y2="8" />
+              <line x1="60" y1="60" x2="94" y2="18" />
+              <line x1="60" y1="60" x2="112" y2="48" />
+              <line x1="60" y1="60" x2="104" y2="88" />
+              <line x1="60" y1="60" x2="64" y2="112" />
+              <line x1="60" y1="60" x2="24" y2="102" />
+              <line x1="60" y1="60" x2="8" y2="66" />
+              <line x1="60" y1="60" x2="18" y2="26" />
+              <line x1="60" y1="60" x2="40" y2="12" stroke="#a2bbd4" stroke-width="1.4" />
+              <line x1="60" y1="60" x2="106" y2="30" stroke="#a2bbd4" stroke-width="1.4" />
+              <line x1="60" y1="60" x2="84" y2="106" stroke="#a2bbd4" stroke-width="1.4" />
+              <line x1="60" y1="60" x2="12" y2="44" stroke="#a2bbd4" stroke-width="1.4" />
+            </g>
+            <circle cx="60" cy="60" r="5" fill="#ffffff" />
+          </svg>
+          <div class="logo-text-stack">
+            <span class="logo-word-top">Bomb</span>
+            <span class="logo-word-bottom">Scouter</span>
+          </div>
+          <div class="logo-sub-pill">DÒ MÌN × XẾP HÌNH · NHÓM 1</div>
+        </header>
+
+        <!-- Spacer letting the radio tower & glowing GameBoy shine through -->
+        <div class="menu-scene-window"></div>
+
+        <!-- Bottom Steel-Blue 3D Pixel Menu Buttons: ONLY Start, Continue, Options -->
+        <div class="menu-deck menu-deck-minimal">
+          <button type="button" id="btnStart" class="px-btn px-lg px-wide px-highlight">
+            START
+          </button>
+          <button type="button" id="btnContinue" class="px-btn px-lg px-wide" disabled>
+            CONTINUE
+          </button>
+          <button type="button" id="btnOptionsMenu" class="px-btn px-lg px-wide">
+            OPTIONS
+          </button>
+          <div class="menu-credit-center">
+            NHÓM 1: VŨ NHẬT MINH · YEH TZU · GVHD: PHAN TRẦN MINH KHUÊ
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== IN-GAME SCREEN (GAMEBOY COLOR PALETTE MOCKUP) ==================== -->
+    <section id="screenGame" class="screen screen-game">
+      <div class="gb-device">
+        <!-- Dithered GameBoy Screen Area -->
+        <div class="gb-screen-body">
+          <!-- Top GameBoy HUD: Crown+Score | SCORE/BEST + Big Pixel Heart | Bomb + 010 Box -->
+          <header class="gb-hud">
+            <!-- Left: Crown & Score + Stage -->
+            <div class="hud-left">
+              <div class="hud-crown-row">
+                <canvas id="iconCrown" width="22" height="18" class="pixel-canvas"></canvas>
+                <span class="hud-score-num" id="hudScoreVal">0000</span>
+              </div>
+              <div class="hud-meta-pill" id="hudStageLabel">STG 1 · 3×3</div>
+            </div>
+
+            <!-- Center: SCORE/BEST + Giant Pixel Heart (whole / cracked / broken) -->
+            <div class="hud-center">
+              <div class="hud-center-labels">
+                <span id="hudModeBadge">SCORE</span>
+                <span id="hudTimerText">00:00</span>
+              </div>
+              <div class="hud-heart-wrap">
+                <canvas id="hudHeartCanvas" width="52" height="40" class="pixel-canvas heart-canvas"></canvas>
+                <span class="hud-heart-num" id="hudHpVal">100%</span>
+              </div>
+            </div>
+
+            <!-- Right: Bomb Icon + Bright Green LCD 3-Digit Counter Box -->
+            <div class="hud-right">
+              <div class="hud-bomb-row">
+                <canvas id="iconBombHud" width="20" height="20" class="pixel-canvas"></canvas>
+                <div class="hud-bomb-box" id="hudBombsBox">002</div>
+              </div>
+              <div class="hud-meta-pill" id="hudSafeLabel">SAFE 0/7</div>
+            </div>
+          </header>
+
+          <!-- Countdown Progress Strip (Visible in Countdown Mode) -->
+          <div class="gb-countdown-track hidden" id="countdownBarWrap">
+            <div class="gb-countdown-fill" id="countdownBarFill"></div>
+          </div>
+
+          <!-- Compact Ticker Line -->
+          <div class="gb-ticker" id="tickerBar">
+            KHỐI ĐẦU AN TOÀN · CHẠM Ô TRỐNG GẮN CỜ (!)
+          </div>
+
+          <!-- Center Board Frame with On-Board Event Banner Overlay -->
+          <div class="gb-board-stage" id="boardStage">
+            <div class="gb-board-bezel" id="boardFrame">
+              <canvas id="boardCanvas" class="pixel-canvas board-canvas"></canvas>
+
+              <!-- === EVENT BANNER OVERLAY (DEFEAT: JAGGED EXPLOSION / VICTORY: RIBBON) === -->
+              <div id="eventBoardOverlay" class="event-board-overlay hidden">
+                <!-- Defeat Jagged Burst Banner -->
+                <div id="bannerDefeat" class="event-banner-defeat hidden">
+                  <svg class="jagged-bg" viewBox="0 0 300 130" preserveAspectRatio="none" aria-hidden="true">
+                    <polygon
+                      points="18,16 42,6 68,18 98,4 128,16 155,3 185,16 218,5 246,18 280,8 274,36 296,52 276,72 294,96 266,106 278,124 236,112 204,126 174,114 146,127 118,113 84,125 56,112 22,124 30,96 4,76 26,56 8,32"
+                      fill="#0f380f"
+                      stroke="#9bbc0f"
+                      stroke-width="4"
+                      stroke-linejoin="miter"
+                    />
+                  </svg>
+                  <div class="banner-inner">
+                    <div class="banner-defeat-row">
+                      <canvas id="iconSkullL" width="24" height="24" class="pixel-canvas"></canvas>
+                      <div class="banner-defeat-title">ALL<br />FORCES<br />DESTROYED</div>
+                      <canvas id="iconSkullR" width="24" height="24" class="pixel-canvas"></canvas>
+                    </div>
+                    <div class="banner-vi-sub" id="defeatViSub">TOÀN QUÂN ĐÃ BỊ DIỆT</div>
+                  </div>
+                </div>
+
+                <!-- Victory Double-Framed Banner -->
+                <div id="bannerVictory" class="event-banner-victory hidden">
+                  <div class="victory-row">
+                    <canvas id="iconTrophyV" width="24" height="24" class="pixel-canvas"></canvas>
+                    <div class="victory-title">MISSION<br />SUCCESSFUL</div>
+                    <canvas id="iconCrownV" width="24" height="20" class="pixel-canvas"></canvas>
+                  </div>
+                  <div class="banner-vi-sub" id="victoryViSub">CHINH PHẠT THÀNH CÔNG</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Recessed Dark #0F380F Chamber: 3-Slot Tray OR Event Action Prompt -->
+          <div class="gb-tray-chamber" id="trayChamber">
+            <!-- Normal Play: 3 Polyomino Slots -->
+            <div class="gb-tray-slots" id="traySlotsWrap">
+              <div class="gb-tray-slot" data-slot="0" id="traySlot0">
+                <canvas class="pixel-canvas tray-canvas" width="96" height="96"></canvas>
+              </div>
+              <div class="gb-tray-slot" data-slot="1" id="traySlot1">
+                <canvas class="pixel-canvas tray-canvas" width="96" height="96"></canvas>
+              </div>
+              <div class="gb-tray-slot" data-slot="2" id="traySlot2">
+                <canvas class="pixel-canvas tray-canvas" width="96" height="96"></canvas>
+              </div>
+            </div>
+
+            <!-- Defeat Action Inside Tray (Matches Image 2: Skull + TRY AGAIN?) -->
+            <div class="chamber-event hidden" id="chamberDefeat">
+              <canvas id="iconSkullTray" width="26" height="26" class="pixel-canvas"></canvas>
+              <button type="button" id="btnTryAgain" class="gb-chamber-cta">TRY AGAIN?</button>
+              <div class="chamber-stats-line" id="defeatStatsLine">MẠNG 0% · BOM 2/2 · MENU</div>
+            </div>
+
+            <!-- Victory Action Inside Tray (Matches Image 2: VICTORY! / NEXT LEVEL) -->
+            <div class="chamber-event hidden" id="chamberVictory">
+              <div class="chamber-victory-word">VICTORY!</div>
+              <button type="button" id="btnNextLevel" class="gb-chamber-cta">NEXT LEVEL</button>
+              <div class="chamber-stats-line" id="victoryStatsLine">MẠNG 100% · BOM 0/2 · CSP OK</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom GameBoy Handheld Control Strip (Exact Mockup Bottom Bar!) -->
+        <footer class="gb-console-bar">
+          <div class="console-left">
+            <button type="button" id="btnConsoleMenu" class="gb-mini-btn" aria-label="Menu">☰</button>
+            <button type="button" id="btnConsolePause" class="gb-mini-btn" aria-label="Pause">❚❚</button>
+            <span class="gb-led-dot" id="gbLedDot"></span>
+          </div>
+
+          <button type="button" id="btnStartPausePill" class="gb-start-pill">
+            START / PAUSE
+          </button>
+
+          <div class="console-right">
+            <button type="button" id="btnConsoleSfx" class="gb-round-btn" aria-label="Âm thanh">🔊</button>
+            <button type="button" id="btnConsoleGear" class="gb-round-btn" aria-label="Cài đặt">⚙</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== PAUSE MODAL (3D STEEL-BLUE PIXEL COMPONENTS) ==================== -->
+    <div id="modalPause" class="px-modal hidden" role="dialog" aria-modal="true">
+      <div class="px-modal-card">
+        <div class="px-modal-header">
+          <span class="px-modal-title">PAUSE</span>
+          <button type="button" id="btnClosePauseX" class="px-btn px-icon-sm" aria-label="Đóng">✕</button>
+        </div>
+        <p class="px-modal-desc" id="pauseSubtitle">TIẾN TRÌNH ĐÃ TỰ ĐỘNG LƯU OFFLINE</p>
+        <div class="px-modal-stack">
+          <button type="button" id="btnResume" class="px-btn px-wide px-highlight">▶ PLAY</button>
+          <button type="button" id="btnRestartStage" class="px-btn px-wide">↻ RESTART STAGE</button>
+          <div class="deck-row-2">
+            <button type="button" id="btnOptionsPause" class="px-btn px-md">OPTIONS</button>
+            <button type="button" id="btnMenuPause" class="px-btn px-md">MENU</button>
+          </div>
+          <button type="button" id="btnExitPause" class="px-btn px-wide px-dark">EXIT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS / OPTIONS MODAL ==================== -->
+    <div id="modalOptions" class="px-modal hidden" role="dialog" aria-modal="true">
+      <div class="px-modal-card">
+        <div class="px-modal-header">
+          <span class="px-modal-title">SETTINGS</span>
+          <button type="button" id="btnCloseOptionsX" class="px-btn px-icon-sm" aria-label="Đóng">✕</button>
+        </div>
+        <div class="px-opt-list">
+          <div class="px-opt-row">
+            <div>
+              <div class="px-opt-name">ÂM THANH 8-BIT</div>
+              <div class="px-opt-sub">Chiptune SFX &amp; còi báo động</div>
+            </div>
+            <button type="button" id="toggleSfx" class="px-btn px-toggle active">✓</button>
+          </div>
+          <div class="px-opt-row">
+            <div>
+              <div class="px-opt-name">RUNG HAPTIC</div>
+              <div class="px-opt-sub">Rung xúc giác khi bom nổ</div>
+            </div>
+            <button type="button" id="toggleHaptic" class="px-btn px-toggle active">✓</button>
+          </div>
+          <div class="px-opt-row">
+            <div>
+              <div class="px-opt-name">BÙ TRỪ +35DP</div>
+              <div class="px-opt-sub">Nâng khối lên trên ngón tay</div>
+            </div>
+            <button type="button" id="toggleOffset" class="px-btn px-toggle active">✓</button>
+          </div>
+        </div>
+        <div class="px-modal-stack">
+          <button type="button" id="btnClearSave" class="px-btn px-wide px-dark">✕ XÓA DỮ LIỆU ĐÃ LƯU</button>
+          <button type="button" id="btnExitOptions" class="px-btn px-wide px-dark">EXIT GAME</button>
+          <button type="button" id="btnCloseOptions" class="px-btn px-wide px-highlight">✓ XONG</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODE & STAGE SELECT MODAL (OPENED ON START) ==================== -->
+    <div id="modalModeSelect" class="px-modal hidden" role="dialog" aria-modal="true">
+      <div class="px-modal-card">
+        <div class="px-modal-header">
+          <span class="px-modal-title">CHỌN CHẾ ĐỘ CHƠI</span>
+          <button type="button" id="btnCloseModeX" class="px-btn px-icon-sm" aria-label="Đóng">✕</button>
+        </div>
+        <p class="px-modal-desc">CHỌN STAGE VÀ CHẾ ĐỘ ĐỂ BẮT ĐẦU NHIỆM VỤ</p>
+
+        <!-- Stage Selector inside modal -->
+        <div class="mode-stage-row" id="modalStageSelector">
+          <button type="button" class="px-btn px-sm active" data-stage="1">
+            <span>STG 1</span>
+            <small>3×3 · 2 BOM</small>
+            <em class="modal-stg-star" id="modalStar1"></em>
+          </button>
+          <button type="button" class="px-btn px-sm" data-stage="2">
+            <span>STG 2</span>
+            <small>6×6 · 6 BOM</small>
+            <em class="modal-stg-star" id="modalStar2"></em>
+          </button>
+          <button type="button" class="px-btn px-sm" data-stage="3">
+            <span>STG 3</span>
+            <small>9×9 · 15 BOM</small>
+            <em class="modal-stg-star" id="modalStar3"></em>
+          </button>
+        </div>
+
+        <!-- Mode Choice Cards -->
+        <div class="px-modal-stack">
+          <button type="button" id="btnChooseNormal" class="px-btn px-wide px-mode-choice px-highlight">
+            <span class="mode-choice-title">▶ CHẾ ĐỘ THƯỜNG</span>
+            <small class="mode-choice-desc">Không giới hạn thời gian · Thoải mái suy luận logic</small>
+          </button>
+          <button type="button" id="btnChooseCountdown" class="px-btn px-wide px-mode-choice">
+            <span class="mode-choice-title">⏱ CHẾ ĐỘ ĐẾM GIỜ</span>
+            <small class="mode-choice-desc" id="countdownChoiceDesc">90 giây · Hành quân áp sát bãi mìn trong đêm</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STARTUP LORE & BRIEFING MODAL ==================== -->
+    <div id="modalLore" class="px-modal" role="dialog" aria-modal="true">
+      <div class="px-modal-card lore-card">
+        <div class="px-modal-header">
+          <span class="px-modal-title">HỒ SƠ MẬT MÃ</span>
+          <button type="button" id="btnCloseLoreX" class="px-btn px-icon-sm" aria-label="Đóng">✕</button>
+        </div>
+        <div class="px-lore-body">
+          <p><strong>CỐT TRUYỆN:</strong> Bạn là người giải mã vị trí mìn nguyên tử giấu trong chiếc GameBoy do đồng đội nội gián gửi về. Đoàn quân khởi nghĩa sẽ dựa vào bản đồ bạn giải mã để tiến vào thành trì địch.</p>
+          <hr class="px-hr" />
+          <ul class="px-lore-list">
+            <li>Kéo thả khối từ khay 3 khối lên bản đồ (<strong>không có nút reset</strong>; đặt hết 3 khối mới nạp tiếp).</li>
+            <li><strong>Khối đầu tiên luôn an toàn</strong>, không bao giờ kích nổ bom.</li>
+            <li>Mỗi ô an toàn hiện <strong>tổng số bom trong 8 ô xung quanh</strong> (ô số 0 tối lại, ô có số sáng lên).</li>
+            <li>Đặt đè bom sẽ <strong>kích nổ ngay</strong>, trừ Mạng <code>(Tổng bom - Đã nổ) / Tổng bom × 100%</code>; ván tiếp tục cho tới khi Mạng về 0%.</li>
+            <li>Chạm vào ô trống để đánh dấu nghi ngờ bom <strong>(!)</strong>.</li>
+            <li><strong>VICTORY:</strong> Giải mã xong với tỉ lệ bom nổ <strong>≤ 20%</strong>. Nổ <strong>&gt; 20%</strong>, Mạng 0% hoặc hết giờ là <strong>ALL FORCES DESTROYED</strong>.</li>
+          </ul>
+        </div>
+        <button type="button" id="btnCloseLore" class="px-btn px-wide px-highlight">✓ ĐÃ HIỂU NHIỆM VỤ</button>
+      </div>
+    </div>
+
+    <!-- Floating Drag Ghost Layer (+35dp offset) -->
+    <canvas id="dragGhostCanvas" class="drag-ghost hidden"></canvas>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="audio.js"></script>
+  <script src="pixelart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

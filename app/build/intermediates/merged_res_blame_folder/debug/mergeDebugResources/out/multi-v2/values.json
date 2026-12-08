@@ -1,0 +1,45 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.nhom1.bombscouter.app-mergeDebugResources-2:/values/values.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\dinhd\\.gemini\\antigravity\\scratch\\bombscouter\\app\\src\\main\\res\\values\\styles.xml",
+                    "from": {
+                        "startLines": "11,10,12,13,2",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "546,501,588,631,55",
+                        "endLines": "11,10,12,13,8",
+                        "endColumns": "41,44,42,45,12",
+                        "endOffsets": "583,541,626,672,495"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,7",
+                        "startColumns": "4,4,4,4,4",
+                        "startOffsets": "55,97,142,185,280",
+                        "endLines": "2,3,4,5,13",
+                        "endColumns": "41,44,42,45,12",
+                        "endOffsets": "92,137,180,226,720"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\dinhd\\.gemini\\antigravity\\scratch\\bombscouter\\app\\src\\main\\res\\values\\strings.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "48",
+                        "endOffsets": "99"
+                    },
+                    "to": {
+                        "startLines": "6",
+                        "startColumns": "4",
+                        "startOffsets": "231",
+                        "endColumns": "48",
+                        "endOffsets": "275"
+                    }
+                }
+            ]
+        }
+    ]
+}

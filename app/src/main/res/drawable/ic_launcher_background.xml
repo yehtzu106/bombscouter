@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Classic GameBoy 4-shade green LCD backdrop -->
+    <path
+        android:fillColor="#0F380F"
+        android:pathData="M0,0h24v24h-24z" />
+    <path
+        android:fillColor="#306230"
+        android:pathData="M2,2h20v20h-20z" />
+    <path
+        android:fillColor="#9BBC0F"
+        android:pathData="M3,3h18v18h-18z" />
+    <!-- Subtle pixel grid lines -->
+    <path
+        android:fillColor="#8BAC0F"
+        android:pathData="M3,9h18v1h-18z M3,15h18v1h-18z M9,3h1v18h-1z M15,3h1v18h-1z" />
+</vector>

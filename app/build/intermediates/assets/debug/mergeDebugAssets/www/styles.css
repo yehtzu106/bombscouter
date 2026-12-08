@@ -1,0 +1,1156 @@
+/* ============================================================================
+ * BOMBSCOUTER — Dual Visual Design Matching Slide Specifications
+ *
+ * 1) MAIN MENU & COMPONENTS (Image 1 Palette):
+ *    #16222E, #263C51, #345574, #486F92, #5A8BB4, #7FA2C4, #A2BBD4
+ *    Atmospheric military radio bunker room + 3D chunky beveled pixel buttons.
+ *
+ * 2) INGAME & EVENTS (Image 2 GameBoy Color Screen Palette):
+ *    #CADC9F, #0F380F, #306230, #8BAC0F, #9BBC0F
+ *    Dithered GameBoy handheld frame, central pixel Heart HUD, bright bomb box,
+ *    recessed dark 3-slot tray, bottom START/PAUSE console bar, & on-board Events.
+ * ============================================================================ */
+
+:root {
+  /* Steel-Blue Menu Palette (Image 1) */
+  --sb-0: #16222e;
+  --sb-1: #263c51;
+  --sb-2: #345574;
+  --sb-3: #486f92;
+  --sb-4: #5a8bb4;
+  --sb-5: #7fa2c4;
+  --sb-6: #a2bbd4;
+
+  /* GameBoy Color Screen Palette (Image 2) */
+  --gb-cream: #cadc9f;
+  --gb-0: #0f380f;
+  --gb-1: #306230;
+  --gb-2: #8bac0f;
+  --gb-3: #9bbc0f;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Courier New", "Consolas", "Liberation Mono", monospace;
+  touch-action: none;
+}
+
+body.theme-menu {
+  background-color: var(--sb-0);
+  color: var(--sb-6);
+}
+
+body.theme-game {
+  background-color: var(--gb-0);
+  color: var(--gb-3);
+}
+
+.app-root {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+}
+
+.screen.active {
+  display: flex;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* ============================================================================
+ * 1) MAIN MENU — DARK MILITARY RADIO BUNKER + 3D STEEL-BLUE PIXEL BUTTONS
+ * ============================================================================ */
+
+.screen-menu {
+  background: var(--sb-0) url("menu-bg.jpg") center 28% / cover no-repeat;
+  padding-top: calc(var(--safe-top) + 12px);
+  padding-bottom: calc(var(--safe-bottom) + 10px);
+  padding-left: calc(var(--safe-left) + 14px);
+  padding-right: calc(var(--safe-right) + 14px);
+}
+
+.menu-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 34, 46, 0.42) 0%,
+    rgba(22, 34, 46, 0.08) 38%,
+    rgba(22, 34, 46, 0.38) 64%,
+    rgba(22, 34, 46, 0.92) 92%
+  );
+}
+
+.menu-layout {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Stylized Bomb Scouter Title with Explosion Starburst */
+.menu-logo-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 28px;
+  padding: 6px 0;
+}
+
+.logo-burst {
+  position: absolute;
+  left: 10%;
+  top: -12px;
+  width: 96px;
+  height: 96px;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 8px rgba(162, 187, 212, 0.75));
+  pointer-events: none;
+  animation: burstPulse 3s ease-in-out infinite;
+}
+
+@keyframes burstPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.92; }
+  50% { transform: scale(1.06) rotate(4deg); opacity: 1; }
+}
+
+.logo-text-stack {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.9;
+}
+
+.logo-word-top {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 38px;
+  letter-spacing: 3px;
+  color: #e6f2ff;
+  text-shadow:
+    -2px -2px 0 var(--sb-0),
+    2px 2px 0 var(--sb-2),
+    0 0 18px rgba(127, 162, 196, 0.85);
+  transform: translateX(-18px) rotate(-4deg);
+}
+
+.logo-word-bottom {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: 42px;
+  letter-spacing: 2px;
+  color: var(--sb-5);
+  text-shadow:
+    -2px -2px 0 var(--sb-0),
+    2px 3px 0 var(--sb-0),
+    0 0 16px rgba(90, 139, 180, 0.95);
+  transform: translateX(18px) translateY(-4px) rotate(-2deg);
+}
+
+.logo-sub-pill {
+  margin-top: 8px;
+  padding: 3px 10px;
+  background: rgba(22, 34, 46, 0.82);
+  border: 2px solid var(--sb-4);
+  color: var(--sb-6);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.menu-scene-window {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+
+/* Bottom 3D Pixel Component Deck */
+.menu-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.deck-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.deck-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+/* Chunky 3D Beveled Pixel-Art Steel-Blue Button (Exact Image 1 Component Style!) */
+.px-btn {
+  appearance: none;
+  position: relative;
+  font-family: "Courier New", "Consolas", monospace;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--sb-0);
+  background: linear-gradient(180deg, var(--sb-5) 0%, var(--sb-4) 55%, var(--sb-3) 100%);
+  border: 3px solid var(--sb-0);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 3px 0 var(--sb-6),
+    inset 0 -3px 0 var(--sb-2),
+    0 6px 0 var(--sb-1),
+    0 8px 0 var(--sb-0);
+  padding: 9px 10px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  text-shadow: 0 1px 0 rgba(162, 187, 212, 0.7);
+  transition: transform 0.06s steps(1), box-shadow 0.06s steps(1);
+}
+
+.px-btn:active {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 2px 0 var(--sb-3),
+    inset 0 -1px 0 var(--sb-2),
+    0 1px 0 var(--sb-1),
+    0 3px 0 var(--sb-0);
+}
+
+.px-btn.active,
+.px-btn.px-highlight {
+  background: linear-gradient(180deg, var(--sb-6) 0%, var(--sb-5) 55%, var(--sb-4) 100%);
+  box-shadow:
+    inset 0 3px 0 #dce9f5,
+    inset 0 -3px 0 var(--sb-3),
+    0 6px 0 var(--sb-2),
+    0 8px 0 var(--sb-0);
+}
+
+.px-btn.px-dark {
+  color: var(--sb-6);
+  text-shadow: 0 1px 0 var(--sb-0);
+  background: linear-gradient(180deg, var(--sb-3) 0%, var(--sb-2) 60%, var(--sb-1) 100%);
+  box-shadow:
+    inset 0 3px 0 var(--sb-4),
+    inset 0 -3px 0 var(--sb-0),
+    0 6px 0 var(--sb-1),
+    0 8px 0 var(--sb-0);
+}
+
+/* Disabled / Greyed-out 3D Pixel Button (e.g. CONTINUE with no saved record) */
+.px-btn:disabled,
+.px-btn.px-disabled {
+  color: #5b636b;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
+  background: linear-gradient(180deg, #8e969e 0%, #767e86 55%, #626970 100%);
+  border-color: #2c3238;
+  box-shadow:
+    inset 0 3px 0 #a6adb5,
+    inset 0 -3px 0 #52585e,
+    0 6px 0 #3f454b,
+    0 8px 0 #1f2429;
+  opacity: 0.78;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.menu-deck-minimal {
+  gap: 10px;
+  padding: 0 10px 4px;
+}
+
+.menu-credit-center {
+  margin-top: 2px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--sb-5);
+  letter-spacing: 0.5px;
+}
+
+.mode-stage-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.modal-stg-star {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--gb-0);
+  min-height: 11px;
+}
+
+.px-mode-choice {
+  padding: 11px 12px;
+  gap: 3px;
+}
+
+.mode-choice-title {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.mode-choice-desc {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: none;
+  opacity: 0.9;
+}
+
+.px-lg {
+  font-size: 16px;
+  padding: 11px 12px;
+}
+
+.px-md {
+  font-size: 12px;
+  padding: 9px 6px;
+}
+
+.px-sm {
+  font-size: 11px;
+  padding: 7px 6px;
+}
+
+.px-sm small {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  opacity: 0.85;
+}
+
+.px-wide {
+  width: 100%;
+  font-size: 14px;
+  padding: 10px 12px;
+}
+
+.px-icon {
+  width: 48px;
+  height: 46px;
+  padding: 0;
+  font-size: 18px;
+  border-radius: 10px;
+}
+
+.px-icon-sm {
+  width: 38px;
+  height: 36px;
+  padding: 0;
+  font-size: 15px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+
+.px-toggle {
+  min-width: 48px;
+  height: 38px;
+  padding: 0;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+/* Stage Stepper */
+.stage-stepper {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+}
+
+.stage-readout {
+  background: rgba(22, 34, 46, 0.88);
+  border: 3px solid var(--sb-3);
+  border-radius: 7px;
+  padding: 7px 10px;
+  text-align: center;
+  margin-bottom: 5px;
+  box-shadow: inset 0 2px 0 rgba(162, 187, 212, 0.2), 0 4px 0 var(--sb-0);
+}
+
+.stage-readout-top {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--sb-6);
+  letter-spacing: 1px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-star {
+  color: var(--gb-3);
+}
+
+.stage-readout-sub {
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--sb-5);
+  letter-spacing: 0.6px;
+}
+
+.deck-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.menu-credit-line {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--sb-5);
+  line-height: 1.3;
+}
+
+.deck-icon-pair {
+  display: flex;
+  gap: 6px;
+}
+
+/* ============================================================================
+ * 2) IN-GAME & EVENTS — GAMEBOY COLOR SCREEN PALETTE (IMAGE 2 MOCKUP)
+ * ============================================================================ */
+
+.screen-game {
+  background-color: var(--gb-0);
+  padding-top: calc(var(--safe-top) + 6px);
+  padding-bottom: calc(var(--safe-bottom) + 6px);
+  padding-left: calc(var(--safe-left) + 6px);
+  padding-right: calc(var(--safe-right) + 6px);
+}
+
+.gb-device {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--gb-0);
+  border: 4px solid var(--gb-1);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 0 2px var(--gb-2),
+    0 0 0 2px var(--gb-0);
+  overflow: hidden;
+}
+
+/* Classic GameBoy 2x2 Pixel Checkerboard Dithered Surround (Image 2!) */
+.gb-screen-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 6px;
+  background-color: var(--gb-1);
+  background-image:
+    linear-gradient(45deg, var(--gb-0) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--gb-0) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--gb-0) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--gb-0) 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+/* Top HUD inside the GameBoy screen (Matches Image 2 Header) */
+.gb-hud {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: start;
+  gap: 4px;
+  background: var(--gb-0);
+  border: 2px solid var(--gb-2);
+  padding: 6px 6px 4px;
+  margin-bottom: 5px;
+  box-shadow: inset 0 0 0 2px var(--gb-1);
+}
+
+.hud-left,
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud-right {
+  align-items: flex-end;
+}
+
+.hud-crown-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-score-num {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--gb-cream);
+  letter-spacing: 0.8px;
+}
+
+.hud-meta-pill {
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--gb-3);
+  background: var(--gb-1);
+  padding: 2px 5px;
+  border: 1px solid var(--gb-2);
+  letter-spacing: 0.5px;
+}
+
+/* Center SCORE/BEST + Giant Pixel Heart */
+.hud-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -2px;
+}
+
+.hud-center-labels {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: var(--gb-3);
+  margin-bottom: 1px;
+}
+
+.hud-center-labels.urgent {
+  background: var(--gb-3);
+  color: var(--gb-0);
+  padding: 0 4px;
+  animation: urgentFlash 0.5s steps(2, end) infinite;
+}
+
+@keyframes urgentFlash {
+  0%, 49% { background: var(--gb-3); color: var(--gb-0); }
+  50%, 100% { background: var(--gb-0); color: var(--gb-cream); }
+}
+
+.hud-heart-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 40px;
+}
+
+.heart-canvas {
+  width: 52px;
+  height: 40px;
+}
+
+.hud-heart-num {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--gb-0);
+  text-shadow:
+    -1px -1px 0 var(--gb-cream),
+    1px -1px 0 var(--gb-cream),
+    -1px 1px 0 var(--gb-cream),
+    1px 1px 0 var(--gb-cream);
+  letter-spacing: 0.4px;
+  margin-top: 2px;
+}
+
+/* Right Bomb Icon + Bright Green 010 Counter Box */
+.hud-bomb-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-bomb-box {
+  background: var(--gb-3);
+  color: var(--gb-0);
+  border: 2px solid var(--gb-cream);
+  box-shadow: inset 0 0 0 1px var(--gb-1);
+  padding: 2px 6px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  min-width: 44px;
+  text-align: center;
+}
+
+/* Countdown Track */
+.gb-countdown-track {
+  flex: 0 0 auto;
+  height: 6px;
+  background: var(--gb-0);
+  border: 2px solid var(--gb-2);
+  margin-bottom: 4px;
+}
+
+.gb-countdown-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--gb-cream);
+  transition: width 0.2s linear;
+}
+
+/* Compact Status Ticker */
+.gb-ticker {
+  flex: 0 0 auto;
+  background: var(--gb-0);
+  color: var(--gb-cream);
+  border: 2px solid var(--gb-1);
+  font-size: 9.5px;
+  font-weight: 800;
+  text-align: center;
+  padding: 3px 6px;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gb-ticker.alert {
+  background: var(--gb-3);
+  color: var(--gb-0);
+  border-color: var(--gb-cream);
+}
+
+/* Center Playfield Board Frame */
+.gb-board-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gb-board-bezel {
+  position: relative;
+  padding: 5px;
+  background: var(--gb-2);
+  border: 4px solid var(--gb-0);
+  box-shadow:
+    inset 2px 2px 0 var(--gb-cream),
+    inset -2px -2px 0 var(--gb-1),
+    0 0 0 2px var(--gb-3);
+}
+
+.gb-board-bezel.shake {
+  animation: boardShake 0.28s steps(2) 1;
+}
+
+@keyframes boardShake {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-5px, 3px); }
+  40% { transform: translate(5px, -4px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(3px, 3px); }
+  100% { transform: translate(0, 0); }
+}
+
+.board-canvas {
+  display: block;
+  touch-action: none;
+  border: 2px solid var(--gb-0);
+  background: var(--gb-0);
+}
+
+/* ==================== ON-BOARD EVENTS OVERLAY (IMAGE 2 RIGHT SIDE!) ==================== */
+.event-board-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  pointer-events: none;
+}
+
+/* Defeat Jagged Explosion Banner */
+.event-banner-defeat {
+  position: relative;
+  width: 96%;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 14px;
+}
+
+.jagged-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 6px var(--gb-0));
+}
+
+.banner-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.banner-defeat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.banner-defeat-title {
+  font-size: 16px;
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  color: var(--gb-cream);
+  text-shadow: 2px 2px 0 var(--gb-1);
+}
+
+/* Victory Framed Ribbon Banner */
+.event-banner-victory {
+  width: 96%;
+  background: var(--gb-0);
+  border: 4px solid var(--gb-3);
+  box-shadow:
+    inset 0 0 0 2px var(--gb-1),
+    0 0 0 3px var(--gb-0);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.victory-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.victory-title {
+  font-size: 16px;
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  color: var(--gb-cream);
+  text-shadow: 2px 2px 0 var(--gb-1);
+}
+
+.banner-vi-sub {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--gb-3);
+  letter-spacing: 0.7px;
+  padding: 2px 6px;
+  background: var(--gb-1);
+  border: 1px solid var(--gb-2);
+}
+
+/* ==================== DARK #0F380F RECESSED TRAY CHAMBER ==================== */
+.gb-tray-chamber {
+  flex: 0 0 auto;
+  margin-top: 6px;
+  background: var(--gb-0);
+  border: 3px solid var(--gb-2);
+  box-shadow: inset 0 0 0 2px var(--gb-1);
+  height: 92px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gb-tray-slots {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.gb-tray-slot {
+  height: 100%;
+  background: var(--gb-0);
+  border: 1px solid rgba(139, 172, 15, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.gb-tray-slot.dragging {
+  opacity: 0.22;
+  border: 1px dashed var(--gb-3);
+}
+
+.gb-tray-slot.empty {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.tray-canvas {
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+}
+
+/* Chamber Event CTA (TRY AGAIN? / VICTORY! NEXT LEVEL) */
+.chamber-event {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.chamber-victory-word {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--gb-cream);
+  line-height: 1;
+}
+
+.gb-chamber-cta {
+  appearance: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  color: var(--gb-0);
+  background: var(--gb-3);
+  border: 2px solid var(--gb-cream);
+  box-shadow: 0 3px 0 var(--gb-1);
+  padding: 5px 18px;
+  cursor: pointer;
+}
+
+.gb-chamber-cta:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.chamber-stats-line {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--gb-2);
+  letter-spacing: 0.5px;
+}
+
+/* ==================== BOTTOM GAMEBOY CONSOLE CONTROL STRIP ==================== */
+.gb-console-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px 8px;
+  background: var(--gb-0);
+  border-top: 3px solid var(--gb-2);
+}
+
+.console-left,
+.console-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gb-mini-btn {
+  appearance: none;
+  background: transparent;
+  border: 2px solid var(--gb-2);
+  border-radius: 4px;
+  color: var(--gb-3);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  width: 28px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gb-mini-btn:active {
+  background: var(--gb-2);
+  color: var(--gb-0);
+}
+
+.gb-led-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gb-3);
+  border: 1px solid var(--gb-cream);
+}
+
+.gb-start-pill {
+  appearance: none;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  color: var(--gb-0);
+  background: var(--gb-2);
+  border: 2px solid var(--gb-3);
+  border-radius: 12px;
+  padding: 5px 14px;
+  box-shadow: inset 0 -2px 0 var(--gb-1);
+  cursor: pointer;
+}
+
+.gb-start-pill:active {
+  transform: translateY(1px);
+  background: var(--gb-3);
+}
+
+.gb-round-btn {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gb-1);
+  border: 2px solid var(--gb-2);
+  color: var(--gb-cream);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.gb-round-btn:active {
+  background: var(--gb-3);
+  color: var(--gb-0);
+}
+
+/* Floating Drag Ghost */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 90;
+  image-rendering: pixelated;
+  filter: drop-shadow(4px 4px 0 rgba(15, 56, 15, 0.85));
+}
+
+/* ============================================================================
+ * 3) STEEL-BLUE 3D PIXEL MODALS (PAUSE / SETTINGS / LORE)
+ * ============================================================================ */
+
+.px-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  background: rgba(15, 24, 34, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.px-modal-card {
+  width: 100%;
+  max-width: 356px;
+  max-height: 90%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: var(--sb-1);
+  border: 4px solid var(--sb-0);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 3px var(--sb-3),
+    0 8px 0 var(--sb-0);
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--sb-6);
+}
+
+.px-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 2px solid var(--sb-3);
+  padding-bottom: 8px;
+}
+
+.px-modal-title {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--sb-6);
+  text-shadow: 2px 2px 0 var(--sb-0);
+}
+
+.px-modal-desc {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sb-5);
+}
+
+.px-modal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.px-opt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.px-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--sb-0);
+  border: 2px solid var(--sb-3);
+  border-radius: 6px;
+}
+
+.px-opt-name {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--sb-6);
+}
+
+.px-opt-sub {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--sb-5);
+}
+
+.px-lore-body {
+  background: var(--sb-0);
+  border: 2px solid var(--sb-3);
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--sb-6);
+}
+
+.px-lore-body p {
+  margin: 0 0 6px;
+}
+
+.px-hr {
+  border: 0;
+  border-top: 2px dashed var(--sb-3);
+  margin: 7px 0;
+}
+
+.px-lore-list {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.px-lore-list li {
+  margin-bottom: 4px;
+}
+
+.px-lore-list code {
+  color: var(--gb-3);
+  font-weight: 900;
+}
+
+/* Compact phone adaptation */
+@media (max-height: 670px) {
+  .gb-tray-chamber {
+    height: 78px;
+  }
+  .tray-canvas {
+    width: 60px;
+    height: 60px;
+  }
+  .logo-word-top {
+    font-size: 32px;
+  }
+  .logo-word-bottom {
+    font-size: 36px;
+  }
+  .px-lg {
+    padding: 9px 10px;
+    font-size: 14px;
+  }
+}
