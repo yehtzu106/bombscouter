@@ -663,11 +663,15 @@
             Art.drawBitmapGlyph(ctx, '!', x, y, cs, PAL.CREAM);
           }
         } else if (cell.state === Engine.CELL_SAFE) {
+          // Placed safe cell: unified dark #0F380F background blending seamlessly with all cleared cells
+          ctx.fillStyle = PAL.DARKEST;
+          ctx.fillRect(x, y, cs, cs);
+          ctx.strokeStyle = PAL.DARK;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
+
           if (cell.neighborBombs === 0) {
-            // Cleared 0-bomb cell: deep recessed #0F380F void (exact Image 2 look!)
-            ctx.fillStyle = PAL.DARKEST;
-            ctx.fillRect(x, y, cs, cs);
-            // Tiny subtle center pip so cleared tiles are unmistakably occupied
+            // Subtle dark-green center pip so cleared 0-bomb cells are cleanly readable
             ctx.fillStyle = PAL.DARK;
             const dot = Math.max(2, Math.floor(cs * 0.1));
             ctx.fillRect(
@@ -677,14 +681,8 @@
               dot
             );
           } else {
-            // Numbered safe cell (1-8): bright #CADC9F tile + bold #0F380F pixel digit (Image 2!)
-            Art.drawBeveledTile(ctx, x, y, cs, {
-              bg: PAL.CREAM,
-              hi: '#dfeec0',
-              lo: PAL.LIGHT,
-              border: PAL.DARKEST,
-            });
-            Art.drawBitmapGlyph(ctx, cell.neighborBombs, x, y, cs, PAL.DARKEST);
+            // Crisp bright GameBoy green (#9BBC0F) pixel numeral on dark cell background
+            Art.drawBitmapGlyph(ctx, cell.neighborBombs, x, y, cs, PAL.LIGHTEST);
           }
         } else if (cell.state === Engine.CELL_EXPLODED) {
           // Detonated bomb cell ("Da no")
