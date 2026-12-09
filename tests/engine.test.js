@@ -275,6 +275,51 @@ test('NFR-01: Auto-save serialize & deserialize restores exact state in < 100ms'
   assert.strictEqual(restored.grid[0][0].flagged, true);
   assert.strictEqual(restored.remainingSeconds, g.remainingSeconds);
   assert.strictEqual(restored.safeCellsPlaced, g.safeCellsPlaced);
+  assert.strictEqual(restored.score, g.score);
+  assert.strictEqual(restored.combo, g.combo);
+});
+
+test('Scoring: +20 per safe cell, +10 per combo streak, resets combo on bomb & resets score on restart', () => {
+  const g = new BombScouterGame({ stageId: 2 });
+  g.bombsGenerated = true;
+  g.totalBombs = 3;
+  g.grid[5][5].hasBomb = true;
+  g.grid[5][4].hasBomb = true;
+  g.grid[5][3].hasBomb = true;
+
+  // Move 1: 2 safe cells -> +40, combo = 1 (comboCount = 0)
+  g.tray[0] = { uid: 1, id: 'H_2', cells: [[0, 0], [0, 1]], rows: 1, cols: 2 };
+  const r1 = g.placeBlock(0, 0, 0);
+  assert.strictEqual(r1.basePoints, 40);
+  assert.strictEqual(r1.comboPoints, 0);
+  assert.strictEqual(g.score, 40);
+
+  // Move 2: 1 safe cell -> +20 + 10 (combo 1) = +30 -> total 70
+  g.tray[1] = { uid: 2, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
+  const r2 = g.placeBlock(1, 0, 2);
+  assert.strictEqual(r2.basePoints, 20);
+  assert.strictEqual(r2.comboPoints, 10);
+  assert.strictEqual(g.score, 70);
+
+  // Move 3: 2 safe cells -> +40 + 20 (combo 2) = +60 -> total 130
+  g.tray[2] = { uid: 3, id: 'H_2', cells: [[0, 0], [0, 1]], rows: 1, cols: 2 };
+  const r3 = g.placeBlock(2, 1, 0);
+  assert.strictEqual(r3.basePoints, 40);
+  assert.strictEqual(r3.comboPoints, 20);
+  assert.strictEqual(g.score, 130);
+
+  // Move 4: hits bomb -> combo resets to 0, no combo bonus
+  g.tray[0] = { uid: 4, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
+  const r4 = g.placeBlock(0, 5, 5);
+  assert.strictEqual(r4.explodedCoords.length, 1);
+  assert.strictEqual(g.combo, 0);
+  assert.strictEqual(r4.comboPoints, 0);
+  assert.strictEqual(g.score, 130);
+
+  // Restart/reset stage -> score & combo reset to 0
+  g.startNewGame(2, MODE_NORMAL);
+  assert.strictEqual(g.score, 0);
+  assert.strictEqual(g.combo, 0);
 });
 
 console.log(`\nResult: ${passed} passed, ${failed} failed.`);

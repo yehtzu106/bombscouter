@@ -4,6 +4,7 @@ color gb_dark
 color gb_darkest
 color gb_light
 color gb_lightest
+color sb_darkest
 drawable ic_launcher_background
 drawable ic_launcher_foreground
 mipmap ic_launcher

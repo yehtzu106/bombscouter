@@ -38,7 +38,6 @@
             <span class="logo-word-top">Bomb</span>
             <span class="logo-word-bottom">Scouter</span>
           </div>
-          <div class="logo-sub-pill">DÒ MÌN × XẾP HÌNH · NHÓM 1</div>
         </header>
 
         <!-- Spacer letting the radio tower & glowing GameBoy shine through -->
@@ -56,7 +55,8 @@
             OPTIONS
           </button>
           <div class="menu-credit-center">
-            NHÓM 1: VŨ NHẬT MINH · YEH TZU · GVHD: PHAN TRẦN MINH KHUÊ
+            <div>NHÓM 1: VŨ NHẬT MINH · YEH TZU</div>
+            <div>GVHD: PHAN TRẦN MINH KHUÊ</div>
           </div>
         </div>
       </div>
@@ -78,10 +78,10 @@
               <div class="hud-meta-pill" id="hudStageLabel">STG 1 · 3×3</div>
             </div>
 
-            <!-- Center: SCORE/BEST + Giant Pixel Heart (whole / cracked / broken) -->
+            <!-- Center: Timer + Giant Pixel Heart (whole / cracked / broken) -->
             <div class="hud-center">
               <div class="hud-center-labels">
-                <span id="hudModeBadge">SCORE</span>
+                <span id="hudModeBadge" class="hidden"></span>
                 <span id="hudTimerText">00:00</span>
               </div>
               <div class="hud-heart-wrap">
@@ -191,7 +191,7 @@
           </div>
 
           <button type="button" id="btnStartPausePill" class="gb-start-pill">
-            START / PAUSE
+            PAUSE
           </button>
 
           <div class="console-right">
@@ -217,7 +217,6 @@
             <button type="button" id="btnOptionsPause" class="px-btn px-md">OPTIONS</button>
             <button type="button" id="btnMenuPause" class="px-btn px-md">MENU</button>
           </div>
-          <button type="button" id="btnExitPause" class="px-btn px-wide px-dark">EXIT</button>
         </div>
       </div>
     </div>
@@ -254,7 +253,6 @@
         </div>
         <div class="px-modal-stack">
           <button type="button" id="btnClearSave" class="px-btn px-wide px-dark">✕ XÓA DỮ LIỆU ĐÃ LƯU</button>
-          <button type="button" id="btnExitOptions" class="px-btn px-wide px-dark">EXIT GAME</button>
           <button type="button" id="btnCloseOptions" class="px-btn px-wide px-highlight">✓ XONG</button>
         </div>
       </div>
@@ -313,12 +311,12 @@
           <p><strong>CỐT TRUYỆN:</strong> Bạn là người giải mã vị trí mìn nguyên tử giấu trong chiếc GameBoy do đồng đội nội gián gửi về. Đoàn quân khởi nghĩa sẽ dựa vào bản đồ bạn giải mã để tiến vào thành trì địch.</p>
           <hr class="px-hr" />
           <ul class="px-lore-list">
-            <li>Kéo thả khối từ khay 3 khối lên bản đồ (<strong>không có nút reset</strong>; đặt hết 3 khối mới nạp tiếp).</li>
+            <li>Kéo thả khối từ khay 3 khối lên bản đồ </li>
             <li><strong>Khối đầu tiên luôn an toàn</strong>, không bao giờ kích nổ bom.</li>
-            <li>Mỗi ô an toàn hiện <strong>tổng số bom trong 8 ô xung quanh</strong> (ô số 0 tối lại, ô có số sáng lên).</li>
-            <li>Đặt đè bom sẽ <strong>kích nổ ngay</strong>, trừ Mạng <code>(Tổng bom - Đã nổ) / Tổng bom × 100%</code>; ván tiếp tục cho tới khi Mạng về 0%.</li>
+            <li>Mỗi ô an toàn hiện <strong>tổng số bom trong 8 ô xung quanh</strong></li>
+            <li>Đặt đè bom sẽ <strong>kích nổ ngay</strong>, ván tiếp tục cho tới khi Mạng về 0%.</li>
             <li>Chạm vào ô trống để đánh dấu nghi ngờ bom <strong>(!)</strong>.</li>
-            <li><strong>VICTORY:</strong> Giải mã xong với tỉ lệ bom nổ <strong>≤ 20%</strong>. Nổ <strong>&gt; 20%</strong>, Mạng 0% hoặc hết giờ là <strong>ALL FORCES DESTROYED</strong>.</li>
+            <li><strong>VICTORY:</strong> Giải mã xong với tỉ lệ bom nổ <strong>≤ 20%</strong>. </li>
           </ul>
         </div>
         <button type="button" id="btnCloseLore" class="px-btn px-wide px-highlight">✓ ĐÃ HIỂU NHIỆM VỤ</button>

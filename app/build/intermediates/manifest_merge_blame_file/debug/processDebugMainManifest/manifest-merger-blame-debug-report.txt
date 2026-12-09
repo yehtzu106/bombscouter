@@ -28,31 +28,32 @@
 20-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:11:9-54
 21        android:supportsRtl="false"
 21-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:12:9-36
-22        android:theme="@style/Theme.BombScouter" >
-22-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:13:9-49
-23        <activity
-23-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:15:9-25:20
-24            android:name="com.nhom1.bombscouter.MainActivity"
-24-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:16:13-41
-25            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-25-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:17:13-87
-26            android:exported="true"
-26-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:18:13-36
-27            android:launchMode="singleTask"
-27-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:19:13-44
-28            android:screenOrientation="portrait" >
-28-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:20:13-49
-29            <intent-filter>
-29-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:21:13-24:29
-30                <action android:name="android.intent.action.MAIN" />
-30-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:22:17-69
-30-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:22:25-66
-31
-32                <category android:name="android.intent.category.LAUNCHER" />
-32-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:23:17-77
-32-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:23:27-74
-33            </intent-filter>
-34        </activity>
-35    </application>
-36
-37</manifest>
+22        android:testOnly="true"
+23        android:theme="@style/Theme.BombScouter" >
+23-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:13:9-49
+24        <activity
+24-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:15:9-25:20
+25            android:name="com.nhom1.bombscouter.MainActivity"
+25-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:16:13-41
+26            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+26-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:17:13-87
+27            android:exported="true"
+27-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:18:13-36
+28            android:launchMode="singleTask"
+28-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:19:13-44
+29            android:screenOrientation="portrait" >
+29-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:20:13-49
+30            <intent-filter>
+30-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:21:13-24:29
+31                <action android:name="android.intent.action.MAIN" />
+31-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:22:17-69
+31-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:22:25-66
+32
+33                <category android:name="android.intent.category.LAUNCHER" />
+33-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:23:17-77
+33-->C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\src\main\AndroidManifest.xml:23:27-74
+34            </intent-filter>
+35        </activity>
+36    </application>
+37
+38</manifest>

@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.nhom1.bombscouter.app-debug-4:/values_values.arsc.flat",
+            "outputFile": "C:\\Users\\dinhd\\.gradle\\daemon\\8.9\\com.nhom1.bombscouter.app-debug-4:\\values_values.arsc.flat",
             "map": [
                 {
                     "source": "C:\\Users\\dinhd\\.gemini\\antigravity\\scratch\\bombscouter\\app\\src\\main\\res\\values\\styles.xml",
@@ -37,6 +37,45 @@
                         "startOffsets": "231",
                         "endColumns": "48",
                         "endOffsets": "275"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "com.nhom1.bombscouter.app-debug-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "C:\\Users\\dinhd\\.gemini\\antigravity\\scratch\\bombscouter\\app\\src\\main\\res\\values\\styles.xml",
+                    "from": {
+                        "startLines": "-1,-1,-1,-1,10,2",
+                        "startColumns": "-1,-1,-1,-1,4,4",
+                        "startOffsets": "-1,-1,-1,-1,501,55",
+                        "endLines": "-1,-1,-1,-1,10,8",
+                        "endColumns": "-1,-1,-1,-1,44,12",
+                        "endOffsets": "-1,-1,-1,-1,541,495"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,8",
+                        "startColumns": "4,4,4,4,4,4",
+                        "startOffsets": "55,97,142,185,231,325",
+                        "endLines": "2,3,4,5,6,14",
+                        "endColumns": "41,44,42,45,44,12",
+                        "endOffsets": "92,137,180,226,271,765"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\dinhd\\.gemini\\antigravity\\scratch\\bombscouter\\app\\src\\main\\res\\values\\strings.xml",
+                    "from": {
+                        "startLines": "-1",
+                        "startColumns": "-1",
+                        "startOffsets": "-1"
+                    },
+                    "to": {
+                        "startLines": "7",
+                        "startColumns": "4",
+                        "startOffsets": "276",
+                        "endColumns": "48",
+                        "endOffsets": "320"
                     }
                 }
             ]

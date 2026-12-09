@@ -42,10 +42,8 @@ public class MainActivity extends Activity {
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         vibrator = resolveVibrator();
 
-        configureWindow();
-
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0F380F"));
+        webView.setBackgroundColor(Color.parseColor("#16222E"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
@@ -64,6 +62,7 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
+        settings.setTextZoom(100);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         webView.addJavascriptInterface(new GameBridge(), "AndroidBridge");
@@ -77,6 +76,7 @@ public class MainActivity extends Activity {
         });
 
         setContentView(webView);
+        configureWindow();
         observeWindowInsets(webView);
         registerBackHandler();
 
@@ -85,9 +85,10 @@ public class MainActivity extends Activity {
 
     private void configureWindow() {
         Window window = getWindow();
+        if (window == null) return;
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        window.setStatusBarColor(Color.parseColor("#0F380F"));
-        window.setNavigationBarColor(Color.parseColor("#0F380F"));
+        window.setStatusBarColor(Color.parseColor("#16222E"));
+        window.setNavigationBarColor(Color.parseColor("#16222E"));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = window.getAttributes();
@@ -96,14 +97,15 @@ public class MainActivity extends Activity {
             window.setAttributes(lp);
         }
 
+        // Ensure DecorView is initialized before touching InsetsController (Android 11-13 fix)
+        View decor = window.getDecorView();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false);
-            WindowInsetsController controller = window.getInsetsController();
+            WindowInsetsController controller = decor != null ? decor.getWindowInsetsController() : null;
             if (controller != null) {
                 controller.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
             }
-        } else {
-            View decor = window.getDecorView();
+        } else if (decor != null) {
             decor.setSystemUiVisibility(
                     View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                             | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -308,7 +310,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void exitApp() {
-            runOnUiThread(() -> finishAffinity());
+            runOnUiThread(() -> {
+                try {
+                    finishAndRemoveTask();
+                } catch (Exception ignored) {
+                }
+                finishAffinity();
+            });
         }
 
         @JavascriptInterface

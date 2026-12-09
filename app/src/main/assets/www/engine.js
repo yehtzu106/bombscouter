@@ -401,6 +401,8 @@
     this.endReason = null;
     this.bombsGenerated = false;
     this.moveCount = 0;
+    this.score = 0;
+    this.combo = 0;
     this.explodedBombs = 0;
     this.safeCellsPlaced = 0;
     this.occupiedCells = 0;
@@ -684,6 +686,22 @@
     this.moveCount++;
     this.tray[trayIndex] = null;
 
+    // Scoring: +20 per safe cell, +10 per consecutive safe combo (resets on bomb hit)
+    const basePoints = safeCoords.length * 20;
+    let comboCount = 0;
+    let comboPoints = 0;
+    if (explodedCoords.length === 0) {
+      this.combo++;
+      if (this.combo >= 2) {
+        comboCount = this.combo - 1;
+        comboPoints = comboCount * 10;
+      }
+    } else {
+      this.combo = 0;
+    }
+    const pointsGained = basePoints + comboPoints;
+    this.score += pointsGained;
+
     // Evaluate end conditions (FR-10, FR-11, US-03, README)
     this.evaluateEndState();
 
@@ -712,6 +730,12 @@
       endReason: this.endReason,
       healthPercent: this.getHealthPercent(),
       explodedPercent: this.getExplodedPercent(),
+      score: this.score,
+      pointsGained: pointsGained,
+      basePoints: basePoints,
+      comboPoints: comboPoints,
+      comboCount: comboCount,
+      combo: this.combo,
     };
   };
 
@@ -771,6 +795,8 @@
       bombsGenerated: this.bombsGenerated,
       totalBombs: this.totalBombs,
       moveCount: this.moveCount,
+      score: this.score,
+      combo: this.combo,
       explodedBombs: this.explodedBombs,
       safeCellsPlaced: this.safeCellsPlaced,
       occupiedCells: this.occupiedCells,
@@ -800,6 +826,8 @@
     game.bombsGenerated = Boolean(data.bombsGenerated);
     game.totalBombs = data.totalBombs;
     game.moveCount = data.moveCount || 0;
+    game.score = data.score || 0;
+    game.combo = data.combo || 0;
     game.explodedBombs = data.explodedBombs || 0;
     game.safeCellsPlaced = data.safeCellsPlaced || 0;
     game.occupiedCells = data.occupiedCells || 0;

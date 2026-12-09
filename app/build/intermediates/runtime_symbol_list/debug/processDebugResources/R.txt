@@ -2,6 +2,7 @@ int color gb_dark 0x7f010000
 int color gb_darkest 0x7f010001
 int color gb_light 0x7f010002
 int color gb_lightest 0x7f010003
+int color sb_darkest 0x7f010004
 int drawable ic_launcher_background 0x7f020000
 int drawable ic_launcher_foreground 0x7f020001
 int mipmap ic_launcher 0x7f030000

@@ -1,4 +1,3 @@
-com.nhom1.bombscouter:style/Theme.BombScouter = 0x7f050000
 com.nhom1.bombscouter:drawable/ic_launcher_foreground = 0x7f020001
 com.nhom1.bombscouter:drawable/ic_launcher_background = 0x7f020000
 com.nhom1.bombscouter:string/app_name = 0x7f040000
@@ -8,3 +7,5 @@ com.nhom1.bombscouter:color/gb_light = 0x7f010002
 com.nhom1.bombscouter:mipmap/ic_launcher_round = 0x7f030001
 com.nhom1.bombscouter:mipmap/ic_launcher = 0x7f030000
 com.nhom1.bombscouter:color/gb_darkest = 0x7f010001
+com.nhom1.bombscouter:style/Theme.BombScouter = 0x7f050000
+com.nhom1.bombscouter:color/sb_darkest = 0x7f010004

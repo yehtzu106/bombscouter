@@ -4,11 +4,12 @@
     <color name="gb_darkest">#0F380F</color>
     <color name="gb_light">#8BAC0F</color>
     <color name="gb_lightest">#9BBC0F</color>
+    <color name="sb_darkest">#16222E</color>
     <string name="app_name">BOMBSCOUTER</string>
     <style name="Theme.BombScouter" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/gb_darkest</item>
-        <item name="android:statusBarColor">@color/gb_darkest</item>
-        <item name="android:navigationBarColor">@color/gb_darkest</item>
+        <item name="android:windowBackground">@color/sb_darkest</item>
+        <item name="android:statusBarColor">@color/sb_darkest</item>
+        <item name="android:navigationBarColor">@color/sb_darkest</item>
         <item name="android:windowFullscreen">false</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>

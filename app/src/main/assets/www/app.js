@@ -127,7 +127,6 @@
     btnRestartStage: document.getElementById('btnRestartStage'),
     btnOptionsPause: document.getElementById('btnOptionsPause'),
     btnMenuPause: document.getElementById('btnMenuPause'),
-    btnExitPause: document.getElementById('btnExitPause'),
 
     modalOptions: document.getElementById('modalOptions'),
     btnCloseOptionsX: document.getElementById('btnCloseOptionsX'),
@@ -135,7 +134,6 @@
     toggleHaptic: document.getElementById('toggleHaptic'),
     toggleOffset: document.getElementById('toggleOffset'),
     btnClearSave: document.getElementById('btnClearSave'),
-    btnExitOptions: document.getElementById('btnExitOptions'),
     btnCloseOptions: document.getElementById('btnCloseOptions'),
 
     modalLore: document.getElementById('modalLore'),
@@ -431,11 +429,20 @@
 
   function exitApplication() {
     AudioFX.playTap();
+    cancelDrag();
+    dom.modalPause.classList.add('hidden');
+    dom.modalOptions.classList.add('hidden');
+    state.paused = false;
     if (state.game) persistActiveGame();
+
     if (root.AndroidBridge && typeof root.AndroidBridge.exitApp === 'function') {
       root.AndroidBridge.exitApp();
     } else {
-      setTicker('ĐÃ LƯU TIẾN TRÌNH · BẠN CÓ THỂ ĐÓNG TRÌNH DUYỆT', false);
+      // Browser fallback: browsers block window.close(), so return cleanly to Main Menu
+      showScreen('MENU');
+      try {
+        root.close();
+      } catch (e) {}
     }
   }
 
@@ -470,14 +477,6 @@
   }
 
   // ==================== SCORE, HUD & TICKER ====================
-  function computeCurrentScore(g) {
-    if (!g) return 0;
-    const base = g.safeCellsPlaced * 100 * g.stageId;
-    const bonus = g.status === Engine.STATUS_GOOD_ENDING ? g.getHealthPercent() * 5 * g.stageId : 0;
-    const penalty = g.explodedBombs * 120;
-    return Math.max(0, base + bonus - penalty);
-  }
-
   function formatTime(secFloat) {
     const total = Math.max(0, Math.ceil(secFloat));
     const m = Math.floor(total / 60);
@@ -507,14 +506,15 @@
     const g = state.game;
     if (!g) return;
 
-    const score = computeCurrentScore(g);
+    const score = g.score || 0;
     if (score > state.meta.bestScore) {
       state.meta.bestScore = score;
       saveMeta();
     }
 
-    dom.hudScoreVal.textContent = String(Math.max(score, state.meta.bestScore)).padStart(4, '0');
-    dom.hudStageLabel.textContent = g.stage.name + ' · ' + g.size + '×' + g.size;
+    // Show current run's live score (resets to 0000 on restart / new stage)
+    dom.hudScoreVal.textContent = String(score).padStart(4, '0');
+    dom.hudStageLabel.textContent = 'STG ' + g.stageId + ' · ' + g.size + '×' + g.size;
 
     const hp = g.getHealthPercent();
     const isDefeat = g.status === Engine.STATUS_BAD_ENDING;
@@ -528,13 +528,15 @@
     const labelWrap = dom.hudModeBadge.parentElement;
     if (g.mode === Engine.MODE_COUNTDOWN) {
       dom.hudModeBadge.textContent = '⏱';
+      dom.hudModeBadge.classList.remove('hidden');
       dom.hudTimerText.textContent = formatTime(g.remainingSeconds);
       dom.countdownBarWrap.classList.remove('hidden');
       const pct = Math.max(0, Math.min(100, (g.remainingSeconds / g.stage.countdownSec) * 100));
       dom.countdownBarFill.style.width = pct + '%';
       labelWrap.classList.toggle('urgent', g.remainingSeconds <= 15 && g.status === Engine.STATUS_PLAYING);
     } else {
-      dom.hudModeBadge.textContent = 'MẠNG';
+      dom.hudModeBadge.textContent = '';
+      dom.hudModeBadge.classList.add('hidden');
       dom.hudTimerText.textContent = formatTime(g.elapsedSeconds);
       dom.countdownBarWrap.classList.add('hidden');
       labelWrap.classList.remove('urgent');
@@ -558,9 +560,10 @@
   function resizeBoardCanvas() {
     if (state.view !== 'GAME' || !state.game) return;
     const stageRect = dom.boardStage.getBoundingClientRect();
-    const availW = Math.max(180, stageRect.width - 22);
-    const availH = Math.max(180, stageRect.height - 20);
-    const rawSide = Math.floor(Math.min(availW, availH));
+    const availW = Math.max(180, stageRect.width - 28);
+    const availH = Math.max(180, stageRect.height - 24);
+    // Cap board cleanly so HUD & Tray stay prominently legible on tall phones
+    const rawSide = Math.floor(Math.min(availW, availH, 340));
     const size = state.game.size;
     const cellSize = Math.max(18, Math.floor(rawSide / size));
     const exactSide = cellSize * size;
@@ -923,18 +926,23 @@
       setTicker('💥 BOM NỔ! MẠNG ĐOÀN QUÂN CÒN ' + res.healthPercent + '%', true);
     } else {
       AudioFX.playPlace(res.safeCoords.length);
-      if (state.game.moveCount === 1) {
+      if (res.comboCount > 0) {
         setTicker(
-          '✓ KHỐI ĐẦU AN TOÀN! BẢN ĐỒ CSP (' + state.game.cspReport.elapsedMs + 'ms)',
+          '★ COMBO ×' + res.comboCount + '! +' + res.pointsGained + ' ĐIỂM (+' + res.basePoints + ' Ô · +' + res.comboPoints + ' COMBO)',
+          false
+        );
+      } else if (state.game.moveCount === 1) {
+        setTicker(
+          '✓ KHỐI ĐẦU AN TOÀN! +' + res.pointsGained + ' ĐIỂM (' + res.safeCoords.length + ' Ô)',
           false
         );
       } else if (res.trayAutoReset) {
         AudioFX.playTrayReset();
-        setTicker('↻ TÁI NẠP KHAY KHỐI (FR-09) — HẾT VỊ TRÍ PHÙ HỢP', true);
+        setTicker('↻ TÁI NẠP KHAY KHỐI (FR-09) · +' + res.pointsGained + ' ĐIỂM', true);
       } else if (res.trayRefilled) {
-        setTicker('ĐÃ NẠP 3 KHỐI MỚI · TIẾP TỤC SUY LUẬN ĐỂ NÉ BOM', false);
+        setTicker('ĐÃ NẠP 3 KHỐI MỚI · +' + res.pointsGained + ' ĐIỂM', false);
       } else {
-        setTicker('ĐẶT KHỐI AN TOÀN · SUY LUẬN CON SỐ ĐỂ TRÁNH MÌN', false);
+        setTicker('✓ +' + res.pointsGained + ' ĐIỂM (' + res.safeCoords.length + ' Ô ĐÚNG)', false);
       }
     }
 
@@ -1106,9 +1114,6 @@
       AudioFX.playTap();
       dom.modalLore.classList.add('hidden');
     });
-
-    dom.btnExitOptions.addEventListener('click', exitApplication);
-    dom.btnExitPause.addEventListener('click', exitApplication);
 
     // Console bar buttons
     dom.btnConsoleMenu.addEventListener('click', returnToMenu);
