@@ -322,5 +322,196 @@ test('Scoring: +20 per safe cell, +10 per combo streak, resets combo on bomb & r
   assert.strictEqual(g.combo, 0);
 });
 
+// ==================== SOFT-OVERLAP (<= 1 cell on revealed ground) ====================
+
+function freshBoard(stageId, bombCells) {
+  const g = new BombScouterGame({ stageId, rng: makeDeterministicRng(7) });
+  g.bombsGenerated = true;
+  g.totalBombs = bombCells.length;
+  for (const [r, c] of bombCells) g.grid[r][c].hasBomb = true;
+  return g;
+}
+
+test('Overlap: V_3 resting 1 cell on a revealed cell is valid; only NEW cells count', () => {
+  const g = freshBoard(2, [[5, 5], [5, 4], [5, 3]]);
+  g.tray[0] = { uid: 1, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
+  assert.strictEqual(g.placeBlock(0, 0, 0).ok, true);
+  const blockIdBefore = g.grid[0][0].blockId;
+  const occBefore = g.occupiedCells;
+  const safeBefore = g.safeCellsPlaced;
+  const scoreBefore = g.score;
+
+  g.tray[1] = { uid: 2, id: 'V_3', cells: [[0, 0], [1, 0], [2, 0]], rows: 3, cols: 1 };
+  const res = g.placeBlock(1, 0, 0);
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.newCoords.length, 2);
+  assert.deepStrictEqual(res.overlapCoords, [[0, 0]]);
+  assert.strictEqual(res.basePoints, 40, 'Only 2 new cells score');
+  assert.strictEqual(g.occupiedCells - occBefore, 2);
+  assert.strictEqual(g.safeCellsPlaced - safeBefore, 2);
+  assert.strictEqual(g.score - scoreBefore, 40 + 10); // + combo x1
+  assert.strictEqual(g.grid[0][0].blockId, blockIdBefore, 'Overlapped cell untouched');
+});
+
+test('Overlap: 2 cells on revealed ground rejected; DOT_1 on revealed rejected; out-of-map rejected', () => {
+  const g = freshBoard(2, [[5, 5]]);
+  g.grid[0][0].state = CELL_SAFE;
+  g.grid[1][0].state = CELL_SAFE;
+  const v3 = { uid: 1, id: 'V_3', cells: [[0, 0], [1, 0], [2, 0]], rows: 3, cols: 1 };
+  const dot = { uid: 2, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
+  const v2 = { uid: 3, id: 'V_2', cells: [[0, 0], [1, 0]], rows: 2, cols: 1 };
+  assert.strictEqual(g.canPlaceBlockAt(v3, 0, 0, false), false, '2 overlaps');
+  assert.strictEqual(g.canPlaceBlockAt(v3, 1, 0, false), true, '1 overlap');
+  assert.strictEqual(g.canPlaceBlockAt(dot, 0, 0, false), false, 'No new cell');
+  assert.strictEqual(g.canPlaceBlockAt(v2, 5, 2, false), false, '1 cell outside map');
+  assert.strictEqual(g.canPlaceBlockAt(v2, -1, 0, false), false, '1 cell outside map (top)');
+});
+
+test('Overlap on crater: no re-detonation, HP unchanged; safeOnly ignores old crater', () => {
+  const g = freshBoard(2, [[0, 0], [5, 5], [4, 5], [3, 5], [2, 5]]);
+  g.tray[0] = { uid: 1, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
+  assert.strictEqual(g.placeBlock(0, 0, 0).explodedCoords.length, 1);
+  const hp = g.getHealthPercent();
+  const h2 = { uid: 2, id: 'H_2', cells: [[0, 0], [0, 1]], rows: 1, cols: 2 };
+  assert.strictEqual(g.canPlaceBlockAt(h2, 0, 0, true), true, 'Crater is not a NEW bomb');
+  g.tray[1] = h2;
+  const res = g.placeBlock(1, 0, 0);
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.explodedCoords.length, 0);
+  assert.strictEqual(g.explodedBombs, 1);
+  assert.strictEqual(g.getHealthPercent(), hp);
+  assert.strictEqual(g.grid[0][0].state, CELL_EXPLODED);
+});
+
+// ==================== RESCUE TRAY (2 compatible bomb-free blocks + wildcard) ====================
+
+function makeMidGame(stageId, seed, openRatio) {
+  const rng = makeDeterministicRng(seed);
+  const g = new BombScouterGame({ stageId, rng });
+  g.placeBlock(0, 0, 0);
+  const safe = [];
+  for (let r = 0; r < g.size; r++) {
+    for (let c = 0; c < g.size; c++) {
+      if (g.grid[r][c].state === CELL_EMPTY && !g.grid[r][c].hasBomb) safe.push([r, c]);
+    }
+  }
+  for (let i = safe.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [safe[i], safe[j]] = [safe[j], safe[i]];
+  }
+  const k = Math.min(safe.length - 1, Math.floor(safe.length * openRatio));
+  for (let i = 0; i < k; i++) {
+    const [r, c] = safe[i];
+    g.grid[r][c].state = CELL_SAFE;
+    g.grid[r][c].neighborBombs = g.countAdjacentBombs(r, c);
+    g.safeCellsPlaced++;
+    g.occupiedCells++;
+  }
+  return g;
+}
+
+function revealCellsOn(g, block, r0, c0) {
+  for (const [dr, dc] of block.cells) {
+    const cell = g.grid[r0 + dr][c0 + dc];
+    if (cell.state === CELL_EMPTY) {
+      cell.state = CELL_SAFE;
+      cell.neighborBombs = g.countAdjacentBombs(r0 + dr, c0 + dc);
+      g.safeCellsPlaced++;
+    }
+  }
+}
+
+/** Brute force: exists i != j, safe placement of tray[i], after which tray[j] still fits safely. */
+function trayHasCompatiblePair(g) {
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      if (i === j) continue;
+      const bi = g.tray[i];
+      for (let r = 0; r <= g.size - bi.rows; r++) {
+        for (let c = 0; c <= g.size - bi.cols; c++) {
+          if (!g.canPlaceBlockAt(bi, r, c, true)) continue;
+          const g2 = BombScouterGame.deserialize(g.serialize());
+          revealCellsOn(g2, bi, r, c);
+          if (g2.safeCellsPlaced >= g2.getTotalSafeCells()) return true; // block i wins the stage
+          if (g2.canBlockFitAnywhere(g.tray[j], true)) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+test('Rescue tray: 3 blocks, always contains a compatible bomb-free pair (300 random boards)', () => {
+  const tiers = { PROVEN: 0, MIXED: 0, SAFE: 0 };
+  let maxMs = 0;
+  let orderFree = 0;
+  let runs = 0;
+  for (let stageId = 1; stageId <= 3; stageId++) {
+    for (let t = 0; t < 100; t++) {
+      const g = makeMidGame(stageId, 9000 + stageId * 1000 + t, 0.2 + (t % 8) * 0.1);
+      if (g.status !== STATUS_PLAYING) continue;
+      const t0 = process.hrtime.bigint();
+      const ok = g.buildRescueTray();
+      const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+      if (ms > maxMs) maxMs = ms;
+      assert.strictEqual(ok, true, 'Rescue tray must be buildable while safe cells remain');
+      assert.ok(g.tray.every((b) => b && b.cells), 'All 3 slots filled');
+      assert.ok(trayHasCompatiblePair(g), `No compatible pair (stage ${stageId}, trial ${t})`);
+      tiers[g.lastRescueInfo.tier]++;
+      if (g.lastRescueInfo.orderFree) orderFree++;
+      runs++;
+    }
+  }
+  console.log(
+    `    -> tiers PROVEN/MIXED/SAFE: ${tiers.PROVEN}/${tiers.MIXED}/${tiers.SAFE}, order-free ${orderFree}/${runs}, max ${maxMs.toFixed(2)}ms`
+  );
+  assert.ok(maxMs < 10, `Rescue tray must stay within NFR-04 budget, got ${maxMs}ms`);
+});
+
+test('Visible-knowledge deduction is sound (never marks a bomb safe or vice versa)', () => {
+  for (let stageId = 1; stageId <= 3; stageId++) {
+    for (let t = 0; t < 60; t++) {
+      const g = makeMidGame(stageId, 4242 + stageId * 100 + t, 0.15 + (t % 6) * 0.12);
+      const k = g.computeVisibleKnowledge();
+      for (let r = 0; r < g.size; r++) {
+        for (let c = 0; c < g.size; c++) {
+          const u = r * g.size + c;
+          if (k.provenSafe[u]) assert.strictEqual(g.grid[r][c].hasBomb, false);
+          if (k.provenBomb[u]) assert.strictEqual(g.grid[r][c].hasBomb, true);
+        }
+      }
+    }
+  }
+});
+
+test('Deadlock -> rescue tray resets all 3 slots (even if only 1 block remained)', () => {
+  const g = freshBoard(2, [[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [4, 0]]);
+  // Reveal everything except bottom-right pocket {(4,4),(4,5),(5,5)} and bombs
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
+      const cell = g.grid[r][c];
+      if (cell.hasBomb) continue;
+      if ((r === 4 && c >= 4) || (r === 5 && c === 5)) continue;
+      cell.state = CELL_SAFE;
+      cell.neighborBombs = g.countAdjacentBombs(r, c);
+      g.safeCellsPlaced++;
+      g.occupiedCells++;
+    }
+  }
+  g.grid[4][3].state = CELL_EMPTY; // leave one more cell to place into
+  g.safeCellsPlaced--;
+  g.occupiedCells--;
+  g.tray = [
+    { uid: 1, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 },
+    null,
+    { uid: 3, id: 'PLUS_5', cells: [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]], rows: 3, cols: 3 },
+  ];
+  const res = g.placeBlock(0, 4, 3);
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.trayAutoReset, true);
+  assert.ok(g.tray.every((b) => b !== null), 'All 3 slots refilled');
+  assert.ok(trayHasCompatiblePair(g));
+});
+
 console.log(`\nResult: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);

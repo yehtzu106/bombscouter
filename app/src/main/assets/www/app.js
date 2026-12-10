@@ -725,7 +725,22 @@
         const x = cc * cs;
         const y = rr * cs;
 
-        if (state.drag.hoverValid) {
+        if (state.drag.hoverValid && g.grid[rr][cc].state !== Engine.CELL_EMPTY) {
+          // Soft-overlap cell: resting on already-revealed ground (no score, no re-detonation)
+          ctx.fillStyle = blinkOn ? 'rgba(155, 188, 15, 0.30)' : 'rgba(155, 188, 15, 0.16)';
+          ctx.fillRect(x + 2, y + 2, cs - 4, cs - 4);
+          const arm = Math.max(4, Math.floor(cs * 0.28));
+          const lw = Math.max(2, Math.floor(cs * 0.08));
+          ctx.fillStyle = PAL.CREAM;
+          ctx.fillRect(x + 2, y + 2, arm, lw);
+          ctx.fillRect(x + 2, y + 2, lw, arm);
+          ctx.fillRect(x + cs - 2 - arm, y + 2, arm, lw);
+          ctx.fillRect(x + cs - 2 - lw, y + 2, lw, arm);
+          ctx.fillRect(x + 2, y + cs - 2 - lw, arm, lw);
+          ctx.fillRect(x + 2, y + cs - 2 - arm, lw, arm);
+          ctx.fillRect(x + cs - 2 - arm, y + cs - 2 - lw, arm, lw);
+          ctx.fillRect(x + cs - 2 - lw, y + cs - 2 - arm, lw, arm);
+        } else if (state.drag.hoverValid) {
           ctx.fillStyle = blinkOn ? 'rgba(202, 220, 159, 0.42)' : 'rgba(15, 56, 15, 0.25)';
           ctx.fillRect(x + 2, y + 2, cs - 4, cs - 4);
 
@@ -892,7 +907,7 @@
 
     if (!valid) {
       AudioFX.playInvalid();
-      setTicker('VỊ TRÍ KHÔNG HỢP LỆ — KHỐI PHẢI NẰM TRỌN TRONG Ô TRỐNG', true);
+      setTicker('VỊ TRÍ KHÔNG HỢP LỆ — CHỈ ĐƯỢC LỐ TỐI ĐA 1 Ô LÊN VÙNG ĐÃ MỞ', true);
       return;
     }
 
@@ -903,10 +918,11 @@
     }
 
     const now = performance.now();
-    for (let i = 0; i < res.placedCoords.length; i++) {
+    const popCoords = res.newCoords || res.placedCoords;
+    for (let i = 0; i < popCoords.length; i++) {
       state.cellPopAnims.push({
-        r: res.placedCoords[i][0],
-        c: res.placedCoords[i][1],
+        r: popCoords[i][0],
+        c: popCoords[i][1],
         start: now,
       });
     }
