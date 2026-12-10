@@ -24,10 +24,9 @@
   const STATUS_GOOD_ENDING = 'GOOD_ENDING';
   const STATUS_BAD_ENDING = 'BAD_ENDING';
 
-  // Soft-overlap rule: a block may rest at most this many cells on already-revealed
-  // cells (never outside the map). Craters count as revealed but never re-detonate.
-  const MAX_OVERLAP_CELLS = 1;
-  const ALLOW_OVERLAP_ON_EXPLODED = true;
+  // Strict FR-06 rule: blocks may NEVER overlap any revealed cell (CELL_SAFE or CELL_EXPLODED).
+  const MAX_OVERLAP_CELLS = 0;
+  const ALLOW_OVERLAP_ON_EXPLODED = false;
 
   const STAGES = [
     {
@@ -385,8 +384,8 @@
 
   // ==================== SOFT-OVERLAP + RESCUE TRAY HELPERS ====================
 
-  function isOverlappableState(state) {
-    return state === CELL_SAFE || (ALLOW_OVERLAP_ON_EXPLODED && state === CELL_EXPLODED);
+  function isOverlappableState() {
+    return false;
   }
 
   const NEIGHBOR_TABLE_CACHE = {};
@@ -682,36 +681,24 @@
   };
 
   /**
-   * Soft-overlap placement rule:
+   * Strict FR-06 placement rule:
    *  - every cell must stay inside the board (never hanging outside the map)
-   *  - at most MAX_OVERLAP_CELLS cells may rest on already-revealed cells
-   *    (CELL_SAFE, and CELL_EXPLODED when ALLOW_OVERLAP_ON_EXPLODED)
-   *  - at least 1 cell must land on a CELL_EMPTY cell (no "free" moves / combo farming)
-   *  - safeOnly: none of the NEW (CELL_EMPTY) cells may hide a bomb. Revealed cells
-   *    (incl. old craters that still carry hasBomb) are never re-checked.
-   * Returns { newEmptyCount, overlapCount } or null when invalid.
+   *  - EVERY cell must land strictly on an unrevealed CELL_EMPTY cell
+   *    (100% forbidden to overlap any CELL_SAFE or CELL_EXPLODED cell)
+   *  - safeOnly: none of the cells may hide a bomb.
+   * Returns { newEmptyCount, overlapCount: 0 } or null when invalid.
    */
   BombScouterGame.prototype.evaluatePlacement = function (block, baseR, baseC, safeOnly) {
-    if (!block || !block.cells) return null;
-    let newEmptyCount = 0;
-    let overlapCount = 0;
+    if (!block || !block.cells || block.cells.length === 0) return null;
     for (let i = 0; i < block.cells.length; i++) {
       const r = baseR + block.cells[i][0];
       const c = baseC + block.cells[i][1];
       if (r < 0 || r >= this.size || c < 0 || c >= this.size) return null;
       const cell = this.grid[r][c];
-      if (cell.state === CELL_EMPTY) {
-        if (safeOnly && this.bombsGenerated && cell.hasBomb) return null;
-        newEmptyCount++;
-      } else if (isOverlappableState(cell.state)) {
-        overlapCount++;
-        if (overlapCount > MAX_OVERLAP_CELLS) return null;
-      } else {
-        return null;
-      }
+      if (cell.state !== CELL_EMPTY) return null;
+      if (safeOnly && this.bombsGenerated && cell.hasBomb) return null;
     }
-    if (newEmptyCount < 1) return null;
-    return { newEmptyCount: newEmptyCount, overlapCount: overlapCount };
+    return { newEmptyCount: block.cells.length, overlapCount: 0 };
   };
 
   BombScouterGame.prototype.canPlaceBlockAt = function (block, baseR, baseC, safeOnly) {
@@ -730,6 +717,63 @@
       }
     }
     return false;
+  };
+
+  /**
+   * Inspect all legal placements of `block` on the current board (strictly 0-overlap):
+   *  - totalValid / totalSafe : valid placements / bomb-free placements
+   *  - cleanValid / cleanSafe : strictly empty cells only (overlapCount === 0)
+   *  - cleanBomb              : valid empty-only placements that hit >= 1 bomb
+   */
+  BombScouterGame.prototype.analyzeBlockPlacements = function (block) {
+    const stats = {
+      totalValid: 0,
+      totalSafe: 0,
+      cleanValid: 0,
+      cleanSafe: 0,
+      cleanBomb: 0,
+    };
+    if (!block) return stats;
+    const maxR = this.size - block.rows;
+    const maxC = this.size - block.cols;
+    for (let r = 0; r <= maxR; r++) {
+      for (let c = 0; c <= maxC; c++) {
+        const evAny = this.evaluatePlacement(block, r, c, false);
+        if (!evAny) continue;
+        stats.totalValid++;
+        const evSafe = this.evaluatePlacement(block, r, c, true);
+        if (evSafe) stats.totalSafe++;
+        if (evAny.overlapCount === 0) {
+          stats.cleanValid++;
+          if (evSafe) stats.cleanSafe++;
+          else stats.cleanBomb++;
+        }
+      }
+    }
+    return stats;
+  };
+
+  BombScouterGame.prototype.pickCleanSafeShape = function () {
+    const weighted = this.getStageWeightedShapes();
+    const cleanEligible = weighted.filter((item) => {
+      const probe = cloneShape(item.shape, 0);
+      return this.analyzeBlockPlacements(probe).cleanSafe > 0;
+    });
+    if (cleanEligible.length === 0) {
+      return this.pickRandomShape(true, true);
+    }
+    let totalWeight = 0;
+    for (let i = 0; i < cleanEligible.length; i++) {
+      totalWeight += cleanEligible[i].weight;
+    }
+    let roll = this.rng() * totalWeight;
+    for (let i = 0; i < cleanEligible.length; i++) {
+      roll -= cleanEligible[i].weight;
+      if (roll <= 0) {
+        return cloneShape(cleanEligible[i].shape, this.nextUid++);
+      }
+    }
+    return cloneShape(cleanEligible[cleanEligible.length - 1].shape, this.nextUid++);
   };
 
   BombScouterGame.prototype.getStageWeightedShapes = function () {
@@ -793,14 +837,24 @@
     }
 
     if (mustEnsureSafe) {
-      const hasSafeFit = this.tray.some((b) => this.canBlockFitAnywhere(b, true));
-      if (!hasSafeFit && !this.buildRescueTray()) {
-        const slot = Math.floor(this.rng() * 3);
-        this.tray[slot] = this.pickRandomShape(true, true);
+      const hasCleanSafe = this.tray.some(
+        (b) => b && this.analyzeBlockPlacements(b).cleanSafe > 0
+      );
+      if (!hasCleanSafe) {
+        this.buildRescueTray();
+        const rescueHasCleanSafe = this.tray.some(
+          (b) => b && this.analyzeBlockPlacements(b).cleanSafe > 0
+        );
+        if (!rescueHasCleanSafe) {
+          const slot = Math.floor(this.rng() * 3);
+          this.tray[slot] = this.pickCleanSafeShape();
+        }
       }
     } else {
-      const hasAnyFit = this.tray.some((b) => this.canBlockFitAnywhere(b, false));
-      if (!hasAnyFit) {
+      const hasCleanValid = this.tray.some(
+        (b) => b && this.analyzeBlockPlacements(b).cleanValid > 0
+      );
+      if (!hasCleanValid) {
         const slot = Math.floor(this.rng() * 3);
         this.tray[slot] = this.pickRandomShape(false, true);
       }
@@ -808,12 +862,11 @@
   };
 
   /**
-   * FR-09 Deadlock Auto-Reset:
-   * Only when NO remaining block in the tray can fit (safely, while safe cells
-   * remain) the whole tray is rebuilt as a RESCUE TRAY of 3 blocks:
-   *   2 "compatible" blocks that can BOTH be placed one after another without
-   *   touching a bomb + 1 weighted wildcard, shuffled into random slots.
-   * No manual reset button exists.
+   * FR-09 Deadlock & Single-Block Bomb-Trap Auto-Reset:
+   * Whenever NO remaining block in the tray has a clean (0-overlap) bomb-free
+   * placement on empty cells (including when 1 block remains and its only matching
+   * spot contains a bomb or doesn't fit), immediately rebuild the tray with a
+   * guaranteed clean bomb-free rescue tray.
    */
   BombScouterGame.prototype.checkAndResolveDeadlock = function () {
     if (this.status !== STATUS_PLAYING) return false;
@@ -826,19 +879,36 @@
     const remainingSafe = this.getTotalSafeCells() - this.safeCellsPlaced;
     const requireSafe = this.bombsGenerated && remainingSafe > 0;
 
-    const anyFits = activeIndices.some((idx) =>
-      this.canBlockFitAnywhere(this.tray[idx], requireSafe)
-    );
-    if (anyFits) return false;
+    let mustReset = false;
+    if (requireSafe) {
+      const anyCleanSafe = activeIndices.some(
+        (idx) => this.analyzeBlockPlacements(this.tray[idx]).cleanSafe > 0
+      );
+      if (!anyCleanSafe) mustReset = true;
+    } else {
+      const anyCleanValid = activeIndices.some(
+        (idx) => this.analyzeBlockPlacements(this.tray[idx]).cleanValid > 0
+      );
+      if (!anyCleanValid) mustReset = true;
+    }
+
+    if (!mustReset) return false;
 
     this.trayResets++;
     if (requireSafe && this.buildRescueTray()) {
+      const hasCleanSafe = this.tray.some(
+        (b) => b && this.analyzeBlockPlacements(b).cleanSafe > 0
+      );
+      if (!hasCleanSafe) {
+        const slot = Math.floor(this.rng() * 3);
+        this.tray[slot] = this.pickCleanSafeShape();
+      }
       return true;
     }
 
-    // Fallback (should be unreachable while a safe cell exists: DOT_1 always fits it)
     for (let i = 0; i < 3; i++) {
-      this.tray[i] = this.pickRandomShape(requireSafe && i === 0, true);
+      this.tray[i] =
+        requireSafe && i === 0 ? this.pickCleanSafeShape() : this.pickRandomShape(false, true);
     }
     return true;
   };

@@ -398,6 +398,9 @@
     }
     try {
       state.game = Engine.BombScouterGame.deserialize(raw);
+      if (state.game.status === Engine.STATUS_PLAYING && state.game.bombsGenerated) {
+        state.game.checkAndResolveDeadlock();
+      }
       state.selectedStageId = state.game.stageId;
       state.selectedMode = state.game.mode;
       state.paused = false;
@@ -725,22 +728,7 @@
         const x = cc * cs;
         const y = rr * cs;
 
-        if (state.drag.hoverValid && g.grid[rr][cc].state !== Engine.CELL_EMPTY) {
-          // Soft-overlap cell: resting on already-revealed ground (no score, no re-detonation)
-          ctx.fillStyle = blinkOn ? 'rgba(155, 188, 15, 0.30)' : 'rgba(155, 188, 15, 0.16)';
-          ctx.fillRect(x + 2, y + 2, cs - 4, cs - 4);
-          const arm = Math.max(4, Math.floor(cs * 0.28));
-          const lw = Math.max(2, Math.floor(cs * 0.08));
-          ctx.fillStyle = PAL.CREAM;
-          ctx.fillRect(x + 2, y + 2, arm, lw);
-          ctx.fillRect(x + 2, y + 2, lw, arm);
-          ctx.fillRect(x + cs - 2 - arm, y + 2, arm, lw);
-          ctx.fillRect(x + cs - 2 - lw, y + 2, lw, arm);
-          ctx.fillRect(x + 2, y + cs - 2 - lw, arm, lw);
-          ctx.fillRect(x + 2, y + cs - 2 - arm, lw, arm);
-          ctx.fillRect(x + cs - 2 - arm, y + cs - 2 - lw, arm, lw);
-          ctx.fillRect(x + cs - 2 - lw, y + cs - 2 - arm, lw, arm);
-        } else if (state.drag.hoverValid) {
+        if (state.drag.hoverValid) {
           ctx.fillStyle = blinkOn ? 'rgba(202, 220, 159, 0.42)' : 'rgba(15, 56, 15, 0.25)';
           ctx.fillRect(x + 2, y + 2, cs - 4, cs - 4);
 
@@ -907,7 +895,7 @@
 
     if (!valid) {
       AudioFX.playInvalid();
-      setTicker('VỊ TRÍ KHÔNG HỢP LỆ — CHỈ ĐƯỢC LỐ TỐI ĐA 1 Ô LÊN VÙNG ĐÃ MỞ', true);
+      setTicker('VỊ TRÍ KHÔNG HỢP LỆ — KHÔNG ĐƯỢC ĐÈ LÊN Ô ĐÃ MỞ', true);
       return;
     }
 
@@ -937,10 +925,24 @@
       for (let i = 0; i < res.explodedCoords.length; i++) {
         spawnExplosionParticles(res.explodedCoords[i][0], res.explodedCoords[i][1]);
       }
-      setTicker('💥 BOM NỔ! MẠNG ĐOÀN QUÂN CÒN ' + res.healthPercent + '%', true);
+      if (res.trayAutoReset) {
+        AudioFX.playTrayReset();
+        setTicker(
+          '💥 BOM NỔ (MẠNG ' + res.healthPercent + '%) · ↻ ĐÃ RESET KHAY KHỐI AN TOÀN',
+          true
+        );
+      } else {
+        setTicker('💥 BOM NỔ! MẠNG ĐOÀN QUÂN CÒN ' + res.healthPercent + '%', true);
+      }
     } else {
       AudioFX.playPlace(res.safeCoords.length);
-      if (res.comboCount > 0) {
+      if (res.trayAutoReset) {
+        AudioFX.playTrayReset();
+        setTicker(
+          '↻ TỰ ĐỘNG RESET KHAY KHỐI (TRÁNH Ô BOM) · +' + res.pointsGained + ' ĐIỂM',
+          true
+        );
+      } else if (res.comboCount > 0) {
         setTicker(
           '★ COMBO ×' + res.comboCount + '! +' + res.pointsGained + ' ĐIỂM (+' + res.basePoints + ' Ô · +' + res.comboPoints + ' COMBO)',
           false
@@ -950,9 +952,6 @@
           '✓ KHỐI ĐẦU AN TOÀN! +' + res.pointsGained + ' ĐIỂM (' + res.safeCoords.length + ' Ô)',
           false
         );
-      } else if (res.trayAutoReset) {
-        AudioFX.playTrayReset();
-        setTicker('↻ TÁI NẠP KHAY KHỐI (FR-09) · +' + res.pointsGained + ' ĐIỂM', true);
       } else if (res.trayRefilled) {
         setTicker('ĐÃ NẠP 3 KHỐI MỚI · +' + res.pointsGained + ' ĐIỂM', false);
       } else {

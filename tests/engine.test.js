@@ -322,7 +322,7 @@ test('Scoring: +20 per safe cell, +10 per combo streak, resets combo on bomb & r
   assert.strictEqual(g.combo, 0);
 });
 
-// ==================== SOFT-OVERLAP (<= 1 cell on revealed ground) ====================
+// ==================== STRICT ZERO-OVERLAP (FR-06: NEVER PLACE ON REVEALED CELLS) ====================
 
 function freshBoard(stageId, bombCells) {
   const g = new BombScouterGame({ stageId, rng: makeDeterministicRng(7) });
@@ -332,55 +332,41 @@ function freshBoard(stageId, bombCells) {
   return g;
 }
 
-test('Overlap: V_3 resting 1 cell on a revealed cell is valid; only NEW cells count', () => {
+test('Strict FR-06: Overlapping even 1 revealed safe cell is 100% rejected', () => {
   const g = freshBoard(2, [[5, 5], [5, 4], [5, 3]]);
   g.tray[0] = { uid: 1, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
   assert.strictEqual(g.placeBlock(0, 0, 0).ok, true);
-  const blockIdBefore = g.grid[0][0].blockId;
-  const occBefore = g.occupiedCells;
-  const safeBefore = g.safeCellsPlaced;
-  const scoreBefore = g.score;
 
   g.tray[1] = { uid: 2, id: 'V_3', cells: [[0, 0], [1, 0], [2, 0]], rows: 3, cols: 1 };
-  const res = g.placeBlock(1, 0, 0);
-  assert.strictEqual(res.ok, true);
-  assert.strictEqual(res.newCoords.length, 2);
-  assert.deepStrictEqual(res.overlapCoords, [[0, 0]]);
-  assert.strictEqual(res.basePoints, 40, 'Only 2 new cells score');
-  assert.strictEqual(g.occupiedCells - occBefore, 2);
-  assert.strictEqual(g.safeCellsPlaced - safeBefore, 2);
-  assert.strictEqual(g.score - scoreBefore, 40 + 10); // + combo x1
-  assert.strictEqual(g.grid[0][0].blockId, blockIdBefore, 'Overlapped cell untouched');
+  assert.strictEqual(g.canPlaceBlockAt(g.tray[1], 0, 0, false), false, 'Cannot overlap revealed (0,0)');
+  assert.strictEqual(g.placeBlock(1, 0, 0).ok, false, 'placeBlock must reject overlapping revealed cell');
+  assert.strictEqual(g.canPlaceBlockAt(g.tray[1], 1, 0, false), true, 'Strictly empty (1,0)-(3,0) is valid');
 });
 
-test('Overlap: 2 cells on revealed ground rejected; DOT_1 on revealed rejected; out-of-map rejected', () => {
+test('Strict FR-06: Overlapping DOT_1, multi-cell revealed, or out-of-map all rejected', () => {
   const g = freshBoard(2, [[5, 5]]);
   g.grid[0][0].state = CELL_SAFE;
   g.grid[1][0].state = CELL_SAFE;
   const v3 = { uid: 1, id: 'V_3', cells: [[0, 0], [1, 0], [2, 0]], rows: 3, cols: 1 };
   const dot = { uid: 2, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
   const v2 = { uid: 3, id: 'V_2', cells: [[0, 0], [1, 0]], rows: 2, cols: 1 };
-  assert.strictEqual(g.canPlaceBlockAt(v3, 0, 0, false), false, '2 overlaps');
-  assert.strictEqual(g.canPlaceBlockAt(v3, 1, 0, false), true, '1 overlap');
-  assert.strictEqual(g.canPlaceBlockAt(dot, 0, 0, false), false, 'No new cell');
+  assert.strictEqual(g.canPlaceBlockAt(v3, 0, 0, false), false, '2 overlaps rejected');
+  assert.strictEqual(g.canPlaceBlockAt(v3, 1, 0, false), false, '1 overlap rejected');
+  assert.strictEqual(g.canPlaceBlockAt(v3, 2, 0, false), true, '0 overlaps allowed');
+  assert.strictEqual(g.canPlaceBlockAt(dot, 0, 0, false), false, 'Revealed cell rejected');
   assert.strictEqual(g.canPlaceBlockAt(v2, 5, 2, false), false, '1 cell outside map');
   assert.strictEqual(g.canPlaceBlockAt(v2, -1, 0, false), false, '1 cell outside map (top)');
 });
 
-test('Overlap on crater: no re-detonation, HP unchanged; safeOnly ignores old crater', () => {
+test('Strict FR-06: Overlapping an exploded crater cell is also 100% rejected', () => {
   const g = freshBoard(2, [[0, 0], [5, 5], [4, 5], [3, 5], [2, 5]]);
   g.tray[0] = { uid: 1, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 };
   assert.strictEqual(g.placeBlock(0, 0, 0).explodedCoords.length, 1);
-  const hp = g.getHealthPercent();
   const h2 = { uid: 2, id: 'H_2', cells: [[0, 0], [0, 1]], rows: 1, cols: 2 };
-  assert.strictEqual(g.canPlaceBlockAt(h2, 0, 0, true), true, 'Crater is not a NEW bomb');
+  assert.strictEqual(g.canPlaceBlockAt(h2, 0, 0, false), false, 'Cannot overlap exploded crater');
+  assert.strictEqual(g.canPlaceBlockAt(h2, 0, 0, true), false, 'Cannot overlap exploded crater (safeOnly)');
   g.tray[1] = h2;
-  const res = g.placeBlock(1, 0, 0);
-  assert.strictEqual(res.ok, true);
-  assert.strictEqual(res.explodedCoords.length, 0);
-  assert.strictEqual(g.explodedBombs, 1);
-  assert.strictEqual(g.getHealthPercent(), hp);
-  assert.strictEqual(g.grid[0][0].state, CELL_EXPLODED);
+  assert.strictEqual(g.placeBlock(1, 0, 0).ok, false, 'placeBlock must reject crater overlap');
 });
 
 // ==================== RESCUE TRAY (2 compatible bomb-free blocks + wildcard) ====================
@@ -511,6 +497,53 @@ test('Deadlock -> rescue tray resets all 3 slots (even if only 1 block remained)
   assert.strictEqual(res.trayAutoReset, true);
   assert.ok(g.tray.every((b) => b !== null), 'All 3 slots refilled');
   assert.ok(trayHasCompatiblePair(g));
+});
+
+test('Single remaining block whose only fitting spot has a bomb -> auto-resets tray with clean safe block', () => {
+  const g = freshBoard(1, [[0, 2], [2, 2]]);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      if (g.grid[r][c].hasBomb) continue;
+      if ((r === 2 && c === 1) || (r === 1 && c === 2)) continue;
+      g.grid[r][c].state = CELL_SAFE;
+      g.grid[r][c].neighborBombs = g.countAdjacentBombs(r, c);
+      g.safeCellsPlaced++;
+      g.occupiedCells++;
+    }
+  }
+  g.tray = [
+    { uid: 1, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 },
+    null,
+    { uid: 2, id: 'H_2', cells: [[0, 0], [0, 1]], rows: 1, cols: 2 },
+  ];
+
+  const res = g.placeBlock(0, 1, 2);
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.trayAutoReset, true, 'Must auto-reset when last block only cleanly fits on a bomb');
+  assert.ok(g.tray.every((b) => b !== null), 'All 3 slots refilled');
+  const hasCleanSafe = g.tray.some((b) => g.analyzeBlockPlacements(b).cleanSafe > 0);
+  assert.strictEqual(hasCleanSafe, true, 'Reset tray must provide at least one clean bomb-free block');
+});
+
+test('Screenshot repro: Row 1 full, Row 0 & Row 2 empty, only V_2 left -> auto-resets immediately', () => {
+  const g = freshBoard(1, [[0, 0], [0, 1]]);
+  for (const [r, c] of [[1, 0], [1, 1], [1, 2]]) {
+    g.grid[r][c].state = CELL_SAFE;
+    g.grid[r][c].neighborBombs = g.countAdjacentBombs(r, c);
+    g.safeCellsPlaced++;
+    g.occupiedCells++;
+  }
+  g.tray = [
+    { uid: 1, id: 'DOT_1', cells: [[0, 0]], rows: 1, cols: 1 },
+    null,
+    { uid: 2, id: 'V_2', cells: [[0, 0], [1, 0]], rows: 2, cols: 1 },
+  ];
+
+  const res = g.placeBlock(0, 2, 2);
+  assert.strictEqual(res.ok, true);
+  assert.strictEqual(res.trayAutoReset, true, 'V_2 has no vertical empty slot -> must auto-reset tray!');
+  const hasCleanSafe = g.tray.some((b) => g.analyzeBlockPlacements(b).cleanSafe > 0);
+  assert.strictEqual(hasCleanSafe, true, 'New tray must have a clean bomb-free block fitting empty cells');
 });
 
 console.log(`\nResult: ${passed} passed, ${failed} failed.`);
