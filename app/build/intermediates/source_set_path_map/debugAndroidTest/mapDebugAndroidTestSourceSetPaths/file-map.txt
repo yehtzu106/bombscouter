@@ -1,0 +1,4 @@
+com.nhom1.bombscouter.test.app-androidTest-0 C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\build\generated\res\resValues\androidTest\debug
+com.nhom1.bombscouter.test.app-mergeDebugAndroidTestResources-1 C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\merged.dir
+com.nhom1.bombscouter.test.app-mergeDebugAndroidTestResources-2 C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\build\intermediates\incremental\debugAndroidTest\mergeDebugAndroidTestResources\stripped.dir
+com.nhom1.bombscouter.test.app-debugAndroidTest-3 C:\Users\dinhd\.gemini\antigravity\scratch\bombscouter\app\build\intermediates\merged_res\debugAndroidTest\mergeDebugAndroidTestResources

@@ -398,6 +398,9 @@
     }
     try {
       state.game = Engine.BombScouterGame.deserialize(raw);
+      if (state.game.status === Engine.STATUS_PLAYING && state.game.bombsGenerated) {
+        state.game.checkAndResolveDeadlock();
+      }
       state.selectedStageId = state.game.stageId;
       state.selectedMode = state.game.mode;
       state.paused = false;
@@ -892,7 +895,7 @@
 
     if (!valid) {
       AudioFX.playInvalid();
-      setTicker('VỊ TRÍ KHÔNG HỢP LỆ — KHỐI PHẢI NẰM TRỌN TRONG Ô TRỐNG', true);
+      setTicker('VỊ TRÍ KHÔNG HỢP LỆ — KHÔNG ĐƯỢC ĐÈ LÊN Ô ĐÃ MỞ', true);
       return;
     }
 
@@ -903,10 +906,11 @@
     }
 
     const now = performance.now();
-    for (let i = 0; i < res.placedCoords.length; i++) {
+    const popCoords = res.newCoords || res.placedCoords;
+    for (let i = 0; i < popCoords.length; i++) {
       state.cellPopAnims.push({
-        r: res.placedCoords[i][0],
-        c: res.placedCoords[i][1],
+        r: popCoords[i][0],
+        c: popCoords[i][1],
         start: now,
       });
     }
@@ -921,10 +925,24 @@
       for (let i = 0; i < res.explodedCoords.length; i++) {
         spawnExplosionParticles(res.explodedCoords[i][0], res.explodedCoords[i][1]);
       }
-      setTicker('💥 BOM NỔ! MẠNG ĐOÀN QUÂN CÒN ' + res.healthPercent + '%', true);
+      if (res.trayAutoReset) {
+        AudioFX.playTrayReset();
+        setTicker(
+          '💥 BOM NỔ (MẠNG ' + res.healthPercent + '%) · ↻ ĐÃ RESET KHAY KHỐI AN TOÀN',
+          true
+        );
+      } else {
+        setTicker('💥 BOM NỔ! MẠNG ĐOÀN QUÂN CÒN ' + res.healthPercent + '%', true);
+      }
     } else {
       AudioFX.playPlace(res.safeCoords.length);
-      if (res.comboCount > 0) {
+      if (res.trayAutoReset) {
+        AudioFX.playTrayReset();
+        setTicker(
+          '↻ TỰ ĐỘNG RESET KHAY KHỐI (TRÁNH Ô BOM) · +' + res.pointsGained + ' ĐIỂM',
+          true
+        );
+      } else if (res.comboCount > 0) {
         setTicker(
           '★ COMBO ×' + res.comboCount + '! +' + res.pointsGained + ' ĐIỂM (+' + res.basePoints + ' Ô · +' + res.comboPoints + ' COMBO)',
           false
@@ -934,9 +952,6 @@
           '✓ KHỐI ĐẦU AN TOÀN! +' + res.pointsGained + ' ĐIỂM (' + res.safeCoords.length + ' Ô)',
           false
         );
-      } else if (res.trayAutoReset) {
-        AudioFX.playTrayReset();
-        setTicker('↻ TÁI NẠP KHAY KHỐI (FR-09) · +' + res.pointsGained + ' ĐIỂM', true);
       } else if (res.trayRefilled) {
         setTicker('ĐÃ NẠP 3 KHỐI MỚI · +' + res.pointsGained + ' ĐIỂM', false);
       } else {
